@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { PageHeader, Badge, Button, Panel, PanelHeader, StatusBadge, Modal, EmptyState } from '@/components/shared/ui';
 import { EvidenceDrawer } from '@/components/shared/EvidenceDrawer';
+import { GlyphField } from '@/components/shared/Cinematic';
 import { toast } from '@/components/shared/Toast';
 import { useAppStore } from '@/stores/useAppStore';
 import { useDecision } from '@/hooks/useDecision';
@@ -276,7 +277,29 @@ export function RegulatoryIntelligence() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* A. Candidate pathway */}
-        <Panel className="lg:col-span-5">
+        <Panel className="relative overflow-hidden lg:col-span-5">
+          <div className="pointer-events-none absolute inset-0" aria-hidden>
+            <GlyphField
+              colors={['#c8f065', '#f3f1ea', '#e7b45a', '#46bfa6']}
+              cellSize={15}
+              depth={10}
+              tilt={22}
+              perspective={60}
+              sway={0.4}
+              density={0.075}
+              speed={0.12}
+              trails={0.3}
+              glow={0.55}
+              scramble={0.3}
+              fade={0.9}
+              aberration={0.5}
+              mouseInteraction
+              burstOnClick
+              opacity={0.6}
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,13,15,0.4)_0%,rgba(11,13,15,0.78)_42%,rgba(15,17,19,0.97)_100%)]" />
+          </div>
+          <div className="relative">
           <PanelHeader title="Candidate pathway" subtitle="Deterministic outcome from confirmed facts" icon={<Scale size={15} />} />
           <div className="p-4 sm:p-5">
             <p className="eyebrow">Recommended candidate pathway</p>
@@ -322,6 +345,7 @@ export function RegulatoryIntelligence() {
                 <AlertTriangle size={13} /> Request human review
               </Button>
             </div>
+          </div>
           </div>
         </Panel>
 

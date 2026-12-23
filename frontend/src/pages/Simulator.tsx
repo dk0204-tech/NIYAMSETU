@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { PageHeader, Badge, Button, Panel, PanelHeader, StatusBadge } from '@/components/shared/ui';
 import { toast } from '@/components/shared/Toast';
+import { PathwayAtlas } from '@/components/shared/PathwayAtlas';
 import { useAppStore } from '@/stores/useAppStore';
 import { useDecision } from '@/hooks/useDecision';
 import { evaluateRegulatory, formatCrore, PATHWAY_LABEL } from '@/services/regulatory/engine';
@@ -246,6 +247,8 @@ export function Simulator() {
           </>
         }
       />
+
+      <PathwayAtlas />
 
       {/* Scenario presets */}
       <Panel className="mb-4">

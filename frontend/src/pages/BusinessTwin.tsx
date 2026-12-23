@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   BadgeCheck,
@@ -22,6 +22,7 @@ import { formatCrore, evaluateRegulatory, PATHWAY_LABEL } from '@/services/regul
 import type { BusinessProfile, FactProvenance, IngredientClass } from '@/types';
 import { cn, fmtDate, humanize, statusTone } from '@/utils';
 const TwinOrbit = lazy(() => import('@/components/shared/TwinOrbit').then((m) => ({ default: m.TwinOrbit })));
+const AeroShards = lazy(() => import('@/components/shared/AeroShards').then((m) => ({ default: m.default }))) as unknown as ComponentType<Record<string, any>>;
 
 const PROVENANCE_LABEL: Record<FactProvenance, string> = {
   owner_confirmed: 'Owner confirmed',
@@ -128,6 +129,12 @@ export function BusinessTwin() {
   const [ingName, setIngName] = useState('');
   const [ingClass, setIngClass] = useState<IngredientClass>('standardised');
   const [ingError, setIngError] = useState('');
+  const [webgpu, setWebgpu] = useState(false);
+  const [shardsFailed, setShardsFailed] = useState(false);
+
+  useEffect(() => {
+    setWebgpu(typeof navigator !== 'undefined' && 'gpu' in navigator);
+  }, []);
 
   const lastUpdated = versions[versions.length - 1]?.at ?? new Date().toISOString();
 
@@ -289,11 +296,35 @@ export function BusinessTwin() {
             ))}
           </div>
         </div>
-        <div className="relative hidden min-h-[260px] border-l border-line lg:block">
-          <Suspense fallback={<div className="h-full w-full" />}>
-            <TwinOrbit tone={decision.status} compact />
-          </Suspense>
-          <div className="pointer-events-none absolute inset-x-5 bottom-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+        <div className="relative hidden min-h-[260px] overflow-hidden border-l border-line bg-[radial-gradient(100%_120%_at_70%_20%,rgba(200,240,101,0.08),transparent_60%)] lg:block">
+          <div className="absolute inset-0">
+            <Suspense fallback={<div className="h-full w-full" />}>
+              {webgpu && !shardsFailed ? (
+                <AeroShards
+                  shardColor="#c8f065"
+                  accentColor="#e7b45a"
+                  placement="full"
+                  material="glass"
+                  markers="plus"
+                  count={1100}
+                  shardSize={0.95}
+                  depthOfField={0.75}
+                  vignette={0.45}
+                  glow={0.32}
+                  mouseInteraction
+                  mouseStrength={0.6}
+                  parallax={0.5}
+                  pulseOnClick
+                  holdToGather
+                  onError={() => setShardsFailed(true)}
+                />
+              ) : (
+                <TwinOrbit tone={decision.status} compact />
+              )}
+            </Suspense>
+          </div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg/85 to-transparent" aria-hidden />
+          <div className="pointer-events-none absolute inset-x-5 bottom-4 z-10 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-ink2">
             <span>Facts</span>
             <span>Documents</span>
             <span>Rules</span>

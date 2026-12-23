@@ -18,6 +18,7 @@ import { useAppStore } from '@/stores/useAppStore';
 import { useDecision } from '@/hooks/useDecision';
 import { formatCrore } from '@/services/regulatory/engine';
 import { WorkflowProgress, buildStages } from '@/components/dashboard/WorkflowProgress';
+import { GlyphField, PaintField } from '@/components/shared/Cinematic';
 const TwinOrbit = lazy(() => import('@/components/shared/TwinOrbit').then((m) => ({ default: m.TwinOrbit })));
 import { cn, timeAgo } from '@/utils';
 
@@ -157,7 +158,29 @@ export function Dashboard() {
   return (
     <>
       {/* ------------------------------- Hero ------------------------------- */}
-      <section className="grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-12">
+      <section className="relative isolate grid grid-cols-1 gap-x-10 gap-y-8 overflow-hidden rounded-card border border-line bg-bg px-5 py-7 sm:px-7 sm:py-9 lg:grid-cols-12 lg:px-9 lg:py-10">
+        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
+          <PaintField
+            color1="#86a648"
+            color2="#1b4d4a"
+            color3="#060809"
+            contrast={4.2}
+            lighting={0.34}
+            swirl={0.3}
+            speed={0.5}
+            scale={1.15}
+            detail={5}
+            pixelSize={0}
+            mouseInteraction
+            mouseStrength={0.7}
+            clickSwirl
+            intro
+            opacity={0.92}
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(100deg,#08090a_0%,rgba(8,9,10,0.94)_30%,rgba(8,9,10,0.62)_60%,rgba(8,9,10,0.36)_100%)]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-bg/40" />
+          <div className="noise absolute inset-0 opacity-40" />
+        </div>
         <div className="flex flex-col justify-between lg:col-span-7">
           <div>
             <div className="flex flex-wrap items-center gap-3">
@@ -215,14 +238,36 @@ export function Dashboard() {
 
         {/* Signature constellation */}
         <div className="lg:col-span-5">
-          <div className="relative overflow-hidden rounded-card border border-line bg-[radial-gradient(120%_100%_at_50%_0%,rgba(200,240,101,0.08),rgba(15,17,19,0.2)_45%,#0b0d0f_100%)]">
-            <div className="flex items-center justify-between px-5 pt-4">
+          <div className="relative overflow-hidden rounded-card border border-lineStrong/60 bg-[radial-gradient(120%_100%_at_50%_0%,rgba(200,240,101,0.08),rgba(15,17,19,0.2)_45%,#0b0d0f_100%)]">
+            <div className="pointer-events-none absolute inset-0 opacity-70" aria-hidden>
+              <GlyphField
+                colors={['#c8f065', '#f3f1ea', '#e7b45a', '#6fd6f7', '#46bfa6']}
+                cellSize={14}
+                depth={10}
+                tilt={24}
+                perspective={60}
+                sway={0.45}
+                density={0.07}
+                speed={0.12}
+                trails={0.25}
+                glow={0.6}
+                scramble={0.35}
+                fade={0.85}
+                aberration={0.45}
+                mouseInteraction
+                burstOnClick
+                opacity={0.62}
+              />
+              <div className="absolute inset-0 bg-[radial-gradient(75%_70%_at_50%_50%,rgba(11,13,15,0.05),rgba(11,13,15,0.68)_100%)]" />
+            </div>
+            <div className="relative flex items-center justify-between px-5 pt-4">
               <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">Live business twin</span>
               <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
                 <span className="h-1.5 w-1.5 animate-pulseSoft rounded-full bg-accent" /> v{twinVersion} committed
               </span>
             </div>
             <div className="relative h-[330px] w-full sm:h-[360px]">
+              <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_50%,rgba(8,9,10,0.45),transparent_75%)]" aria-hidden />
               <Suspense fallback={<div className="h-full w-full" />}>
                 <TwinOrbit tone={decision.status} />
               </Suspense>
