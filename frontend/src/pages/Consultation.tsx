@@ -84,7 +84,7 @@ function Waveform({ active, analyser, tone }: { active: boolean; analyser: Analy
       ctx.clearRect(0, 0, w, h);
       const gap = 3;
       const bw = Math.max(2, (w - gap * (bars - 1)) / bars);
-      const color = tone === 'gold' ? '233,184,95' : '67,213,194';
+      const color = tone === 'gold' ? '233,184,95' : '200,240,101';
       if (analyser && data) analyser.getByteFrequencyData(data);
       for (let i = 0; i < bars; i += 1) {
         let level: number;
@@ -116,7 +116,7 @@ function Waveform({ active, analyser, tone }: { active: boolean; analyser: Analy
     };
   }, [active, analyser, tone]);
 
-  return <canvas ref={canvasRef} className="h-16 w-full" aria-hidden />;
+  return <canvas ref={canvasRef} className="h-20 w-full" aria-hidden />;
 }
 
 function SpeakerAvatar({ role }: { role: ChatMessage['role'] }) {
@@ -568,7 +568,9 @@ export function Consultation() {
   return (
     <>
       <PageHeader
-        title="Voice Consultation"
+        index="03"
+        eyebrow="Voice Consultation"
+        title={<>Say it your way. <em>We structure it.</em></>}
         subtitle="Speak or type in Telugu, Hindi, English, or a mix. NiyamSetu extracts facts, asks you to confirm numbers, updates the business twin and re-runs the deterministic rules."
         meta={
           <>
@@ -588,7 +590,7 @@ export function Consultation() {
         }
       />
 
-      <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-line bg-white/[0.02] px-4 py-3">
+      <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-line bg-ink/[0.02] px-4 py-3">
         <CircleAlert size={15} className="mt-0.5 shrink-0 text-warn" />
         <p className="text-xs leading-relaxed text-ink2">
           <span className="font-medium text-ink">Speech provider not connected.</span> Live speech recognition uses only the browser engine when available. Otherwise recordings use the clearly labelled demo transcription workflow. BHASHINI / external speech credentials are not configured in this demo.
@@ -600,7 +602,8 @@ export function Consultation() {
         <div className="space-y-4 lg:col-span-8">
           {/* Mic workspace */}
           <Panel className={cn('transition-colors', isRecording && 'border-gold/35', (isListening || busy) && 'border-accent/30')}>
-            <div className="flex flex-col items-center gap-4 px-4 py-6 sm:px-6">
+            <div className="relative flex flex-col items-center gap-5 overflow-hidden px-4 py-7 sm:px-6">
+              <div className="pointer-events-none absolute inset-0 grid-paper opacity-50 [mask-image:radial-gradient(55%_60%_at_50%_45%,black,transparent)]" aria-hidden />
               <div className="flex w-full flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span
@@ -619,14 +622,16 @@ export function Consultation() {
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white/[0.03] px-2 py-1 text-[10px] text-ink2">
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-ink/[0.03] px-2 py-1 text-[10px] text-ink2">
                     <Globe size={11} /> {language}
                   </span>
                   {demoActive && <Badge tone="warn">Demo source</Badge>}
                 </div>
               </div>
 
-              <div className="relative">
+              <div className="relative grid place-items-center py-4">
+                <span className="pointer-events-none absolute h-[148px] w-[148px] rounded-full border border-line" aria-hidden />
+                <span className="pointer-events-none absolute h-[196px] w-[196px] rounded-full border border-dashed border-line" aria-hidden />
                 <button
                   type="button"
                   onClick={primaryMicAction}
@@ -641,12 +646,12 @@ export function Consultation() {
                           : 'Please wait'
                   }
                   className={cn(
-                    'relative grid h-[88px] w-[88px] place-items-center rounded-full border transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60',
+                    'relative z-10 grid h-[104px] w-[104px] place-items-center rounded-full border transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60',
                     isRecording
-                      ? 'border-gold/60 bg-gold/15 text-gold shadow-[0_0_0_10px_rgba(233,184,95,0.08)]'
+                      ? 'border-gold/60 bg-gold/15 text-gold shadow-[0_0_0_14px_rgba(231,180,90,0.08)]'
                       : isListening
-                        ? 'border-accent/60 bg-accent/12 text-accent shadow-[0_0_0_10px_rgba(67,213,194,0.07)]'
-                        : 'border-lineStrong bg-elevated text-ink hover:border-accent/50 hover:text-accent',
+                        ? 'border-accent/60 bg-accent/[0.12] text-accent shadow-[0_0_0_14px_rgba(200,240,101,0.07)]'
+                        : 'border-lineStrong bg-elevated text-ink hover:border-accent/60 hover:text-accent',
                   )}
                 >
                   {busy ? (
@@ -678,7 +683,7 @@ export function Consultation() {
                 <p className="mt-1 text-[11px] text-muted">{STATE_COPY[voiceState].hint}</p>
               </div>
 
-              <div className="w-full rounded-xl border border-line bg-bg/50 px-3 py-2">
+              <div className="relative w-full rounded-xl border border-line bg-black/30 px-3 py-2 sm:px-4">
                 <Waveform active={isRecording || (isListening && micAvailable)} analyser={analyserRef.current} tone={demoActive || isRecording ? 'gold' : 'accent'} key={analyserTick} />
               </div>
 
@@ -702,7 +707,7 @@ export function Consultation() {
                     disabled={busy || voiceState === 'awaiting_confirmation'}
                     className={cn(
                       'rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors disabled:opacity-45',
-                      demoChoice === i ? 'border-accent/35 bg-accent/[0.07] text-accent' : 'border-line bg-white/[0.03] text-ink2 hover:border-accent/30 hover:text-accent',
+                      demoChoice === i ? 'border-accent/35 bg-accent/[0.07] text-accent' : 'border-line bg-ink/[0.03] text-ink2 hover:border-accent/30 hover:text-accent',
                     )}
                   >
                     {u.label}
@@ -736,13 +741,13 @@ export function Consultation() {
                       <div className={cn('flex flex-wrap items-center gap-2 text-[10px] text-muted', isOwner && 'justify-end')}>
                         <span className="font-medium text-ink2">{isOwner ? 'Owner' : 'NiyamSetu X'}</span>
                         <span>{fmtDate(m.at, true)}</span>
-                        {m.language && <span className="rounded bg-white/[0.04] px-1.5 py-0.5">{m.language}</span>}
+                        {m.language && <span className="rounded bg-ink/[0.04] px-1.5 py-0.5">{m.language}</span>}
                         {m.demo && <Badge tone="warn" className="!text-[9px]">Demo transcription</Badge>}
                       </div>
                       <div
                         className={cn(
                           'mt-1.5 inline-block rounded-xl border px-3.5 py-2.5 text-left text-[13px] leading-relaxed',
-                          isOwner ? 'border-gold/20 bg-gold/[0.05] text-ink' : 'border-line bg-white/[0.03] text-ink',
+                          isOwner ? 'border-gold/20 bg-gold/[0.05] text-ink' : 'border-line bg-ink/[0.03] text-ink',
                         )}
                       >
                         {m.text}
@@ -946,7 +951,7 @@ export function Consultation() {
           <Panel>
             <PanelHeader title="Suggested next question" subtitle="Based on open gaps in the current decision" icon={<Sparkles size={15} />} />
             <div className="p-4 sm:p-5">
-              <p className="rounded-lg border border-line bg-white/[0.02] px-3 py-2.5 text-[12px] leading-relaxed text-ink2">“{suggestedQuestion}”</p>
+              <p className="rounded-lg border border-line bg-ink/[0.02] px-3 py-2.5 text-[12px] leading-relaxed text-ink2">“{suggestedQuestion}”</p>
               <Button size="sm" variant="secondary" className="mt-2.5" onClick={() => { setTextInput(suggestedQuestion); setTextError(''); }}>
                 Put in text fallback
               </Button>

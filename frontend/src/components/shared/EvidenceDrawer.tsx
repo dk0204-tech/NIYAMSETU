@@ -46,7 +46,7 @@ export function EvidenceDrawer({
                   onClick={() => setIndex(i)}
                   className={cn(
                     'rounded-lg border px-2.5 py-1.5 text-left text-[11px] font-medium transition-colors',
-                    i === index ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-white/[0.02] text-ink2 hover:text-ink',
+                    i === index ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-ink/[0.02] text-ink2 hover:text-ink',
                   )}
                 >
                   {e.sourceId.replace('src-', '')} · cl. {e.clause.split(' ')[1]}
@@ -55,7 +55,7 @@ export function EvidenceDrawer({
             </div>
           )}
 
-          <div className="rounded-xl border border-line bg-white/[0.02] p-4">
+          <div className="rounded-xl border border-line bg-ink/[0.02] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge tone={item.status === 'superseded' ? 'danger' : 'ok'} dot>
                 {item.status === 'superseded' ? 'Superseded source' : 'Active source'}
@@ -105,7 +105,7 @@ export function EvidenceDrawer({
             <p className="mt-3 text-[11px] text-muted">Locator: {item.sourceId} · {item.clause} · {item.page}</p>
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-lg border border-line bg-white/[0.02] px-3.5 py-3">
+          <div className="flex items-start gap-2.5 rounded-lg border border-line bg-ink/[0.02] px-3.5 py-3">
             <ShieldAlert size={14} className="mt-0.5 shrink-0 text-warn" />
             <p className="text-[11px] leading-relaxed text-muted">
               Demonstration corpus. Text, dates and hashes are synthetic and written to mirror how FSSAI instruments are organised. Always check the current official publication before acting.

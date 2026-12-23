@@ -97,12 +97,12 @@ export function TwinOrbit({
 
     for (let i = 0; i < NODE_COUNT; i += 1) {
       const ring = i % RINGS;
-      const radius = 2.05 + ring * 0.62;
+      const radius = 1.9 + ring * 0.56;
       const theta = (i / NODE_COUNT) * Math.PI * 2 + ring * 0.7;
       const tilt = (ring - 1) * 0.52;
       const pos = new THREE.Vector3(Math.cos(theta) * radius, Math.sin(tilt) * Math.cos(theta) * radius * 0.34, Math.sin(theta) * radius);
       const color = i % 5 === 0 ? gold : i % 3 === 0 ? ivory : accent;
-      const size = i % 4 === 0 ? 0.19 : 0.11;
+      const size = i % 4 === 0 ? 0.26 : 0.16;
       const mat = new THREE.PointsMaterial({ size, map: sprite, color, transparent: true, opacity: 0.95, depthWrite: false, blending: THREE.AdditiveBlending });
       const pts = new THREE.Points(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3()]), mat);
       pts.position.copy(pos);
@@ -113,7 +113,7 @@ export function TwinOrbit({
 
     // Faint orbital rings
     for (let r = 0; r < RINGS; r += 1) {
-      const radius = 2.05 + r * 0.62;
+      const radius = 1.9 + r * 0.56;
       const pts: THREE.Vector3[] = [];
       const segs = 96;
       for (let s = 0; s <= segs; s += 1) {

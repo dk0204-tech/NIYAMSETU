@@ -104,7 +104,7 @@ export function Topbar() {
           type="button"
           onClick={() => setMobileNav(true)}
           aria-label="Open navigation"
-          className="grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-white/[0.05] hover:text-ink lg:hidden"
+          className="grid h-9 w-9 place-items-center rounded-lg text-ink2 hover:bg-ink/[0.05] hover:text-ink lg:hidden"
         >
           <Menu size={18} />
         </button>
@@ -144,7 +144,7 @@ export function Topbar() {
                     setCaseOpen(false);
                     navigate('/dashboard');
                   }}
-                  className="flex w-full items-start gap-2.5 rounded-lg bg-white/[0.04] px-2.5 py-2 text-left"
+                  className="flex w-full items-start gap-2.5 rounded-lg bg-ink/[0.04] px-2.5 py-2 text-left"
                 >
                   <Check size={14} className="mt-0.5 shrink-0 text-accent" />
                   <span className="min-w-0">
@@ -160,7 +160,7 @@ export function Topbar() {
                     setCaseOpen(false);
                     setNewCaseOpen(true);
                   }}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-ink2 hover:bg-white/[0.05] hover:text-ink"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-ink2 hover:bg-ink/[0.05] hover:text-ink"
                 >
                   <Plus size={14} /> New business / case
                 </button>
@@ -187,7 +187,7 @@ export function Topbar() {
             <button
               type="button"
               onClick={() => setBellOpen((v) => !v)}
-              className="relative grid h-9 w-9 place-items-center rounded-lg text-ink2 transition-colors hover:bg-white/[0.05] hover:text-ink"
+              className="relative grid h-9 w-9 place-items-center rounded-lg text-ink2 transition-colors hover:bg-ink/[0.05] hover:text-ink"
               aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}
               aria-expanded={bellOpen}
             >
@@ -213,7 +213,7 @@ export function Topbar() {
                         if (n.href) navigate(n.href);
                         setBellOpen(false);
                       }}
-                      className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/[0.04]"
+                      className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-ink/[0.04]"
                     >
                       <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${n.read ? 'bg-lineStrong' : n.tone === 'warn' ? 'bg-warn' : n.tone === 'ok' ? 'bg-ok' : 'bg-accent'}`} />
                       <span className="min-w-0">
@@ -231,7 +231,7 @@ export function Topbar() {
           <Link
             to="/settings"
             aria-label="Settings"
-            className="hidden h-9 w-9 place-items-center rounded-lg text-ink2 transition-colors hover:bg-white/[0.05] hover:text-ink sm:grid"
+            className="hidden h-9 w-9 place-items-center rounded-lg text-ink2 transition-colors hover:bg-ink/[0.05] hover:text-ink sm:grid"
           >
             <SettingsIcon size={16} />
           </Link>
@@ -255,10 +255,10 @@ export function Topbar() {
                   <Badge tone="neutral" className="mt-2">Demo workspace</Badge>
                 </div>
                 <div className="my-1 h-px bg-line" />
-                <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate('/settings'); }} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-ink2 hover:bg-white/[0.05] hover:text-ink">
+                <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate('/settings'); }} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-ink2 hover:bg-ink/[0.05] hover:text-ink">
                   <UserRound size={14} /> Profile and preferences
                 </button>
-                <button type="button" role="menuitem" onClick={handleReset} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-ink2 hover:bg-white/[0.05] hover:text-ink">
+                <button type="button" role="menuitem" onClick={handleReset} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-ink2 hover:bg-ink/[0.05] hover:text-ink">
                   <RotateCcw size={14} /> Reset demo data
                 </button>
               </div>
@@ -294,7 +294,7 @@ export function Topbar() {
               ))}
             </select>
           </div>
-          <p className="rounded-lg border border-line bg-white/[0.02] px-3 py-2.5 text-[11px] leading-relaxed text-muted">
+          <p className="rounded-lg border border-line bg-ink/[0.02] px-3 py-2.5 text-[11px] leading-relaxed text-muted">
             The new case keeps the demo turnover (₹1.2 crore) and standardised snack profile. It starts with no uploaded documents, so the checklist will show missing items.
           </p>
         </div>

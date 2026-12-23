@@ -128,7 +128,9 @@ export function Escalations() {
   return (
     <>
       <PageHeader
-        title="Escalation Centre"
+        index="09"
+        eyebrow="Escalation Centre"
+        title={<>When rules need a <em>human.</em></>}
         subtitle="Human intervention workspace for unresolved classifications, unmet prerequisites and conflicting evidence. No authorised government channel is connected, so nothing is sent to FSSAI."
         meta={
           <>
@@ -174,7 +176,7 @@ export function Escalations() {
                   onClick={() => setFilter(f.id)}
                   className={cn(
                     'rounded-md border px-2 py-1 text-[10px] font-medium transition-colors',
-                    filter === f.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-white/[0.02] text-ink2 hover:text-ink',
+                    filter === f.id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-ink/[0.02] text-ink2 hover:text-ink',
                   )}
                 >
                   {f.label}
@@ -203,7 +205,7 @@ export function Escalations() {
                     type="button"
                     onClick={() => setSelectedId(e.id)}
                     aria-current={selected?.id === e.id}
-                    className={cn('w-full px-4 py-3 text-left transition-colors', selected?.id === e.id ? 'bg-accent/[0.07]' : 'hover:bg-white/[0.03]')}
+                    className={cn('w-full px-4 py-3.5 text-left transition-colors', selected?.id === e.id ? 'bg-accent/[0.08]' : 'hover:bg-ink/[0.03]')}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[10px] text-muted">{e.id}</span>
@@ -252,7 +254,7 @@ export function Escalations() {
                       ['Relevant rule', `${selected.ruleId} — ${decision.rules.find((r) => r.ruleId === selected.ruleId)?.title ?? 'Escalation review'}`],
                       ['Assigned to', selected.assignedTo ?? 'Unassigned — human reviewer queue (demo)'],
                     ].map(([k, v]) => (
-                      <div key={k} className="rounded-lg border border-line bg-white/[0.015] p-3">
+                      <div key={k} className="rounded-lg border border-line bg-ink/[0.015] p-3">
                         <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-muted">{k}</p>
                         <p className="mt-1 text-xs font-medium leading-snug text-ink">{v}</p>
                       </div>
@@ -282,7 +284,7 @@ export function Escalations() {
                     </div>
                     <div>
                       <p className="eyebrow mb-2">Requested clarification</p>
-                      <p className="rounded-lg border border-line bg-white/[0.015] px-3 py-2.5 text-[12px] leading-relaxed text-ink2">{selected.requestedClarification}</p>
+                      <p className="rounded-lg border border-line bg-ink/[0.015] px-3 py-2.5 text-[12px] leading-relaxed text-ink2">{selected.requestedClarification}</p>
                       <p className="mt-2 text-[10px] text-muted">Dispatched to authority: No — internal review record only.</p>
                     </div>
                   </div>
@@ -366,7 +368,7 @@ export function Escalations() {
                   <ol className="divide-y divide-line">
                     {selected.notes.map((n) => (
                       <li key={n.id} className="flex items-start gap-3 px-4 py-3 sm:px-5">
-                        <span className={cn('mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border', n.kind === 'status' ? 'border-warn/30 bg-warn/10 text-warn' : 'border-line bg-white/[0.03] text-ink2')}>
+                        <span className={cn('mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border', n.kind === 'status' ? 'border-warn/30 bg-warn/10 text-warn' : 'border-line bg-ink/[0.03] text-ink2')}>
                           {n.kind === 'status' ? <ArrowRight size={12} /> : <FileText size={12} />}
                         </span>
                         <div className="min-w-0 flex-1">

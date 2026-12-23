@@ -99,7 +99,9 @@ export function ResearchLab() {
   return (
     <>
       <PageHeader
-        title="Regulatory Research Lab"
+        index="08"
+        eyebrow="Regulatory Research Lab"
+        title={<>The regulatory <em>compiler.</em></>}
         subtitle="The Regulatory Compiler: ingest official sources, extract clauses, draft candidate rules, test them and require human approval before any rule becomes executable."
         meta={
           <>
@@ -143,7 +145,7 @@ export function ResearchLab() {
           />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-xs">
-              <thead className="bg-white/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
+              <thead className="bg-ink/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
                 <tr>
                   <th className="px-4 py-2.5 font-medium sm:px-5">Source</th>
                   <th className="px-4 py-2.5 font-medium">Version</th>
@@ -208,7 +210,7 @@ export function ResearchLab() {
                           ? 'border-accent/40 bg-accent/10 text-accent'
                           : state === 'blocked'
                             ? 'border-danger/35 bg-danger/10 text-danger'
-                            : 'border-line bg-white/[0.02] text-muted',
+                            : 'border-line bg-ink/[0.02] text-muted',
                     )}
                   >
                     {state === 'complete' ? <Check size={11} strokeWidth={2.5} /> : <span className="h-1.5 w-1.5 rounded-full bg-current" />}
@@ -263,7 +265,7 @@ export function ResearchLab() {
                 <p className="eyebrow mb-3">Extracted clauses</p>
                 <ul className="space-y-2.5">
                   {selectedSource.clauses.map((c) => (
-                    <li key={c.id} className="rounded-lg border border-line bg-white/[0.02] p-3.5">
+                    <li key={c.id} className="rounded-lg border border-line bg-ink/[0.02] p-3.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-[11px] text-accent">cl. {c.id} · {c.page}</span>
                         <Badge tone="neutral">{c.candidateClassification}</Badge>
@@ -281,7 +283,7 @@ export function ResearchLab() {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-3 flex items-start gap-2 rounded-lg border border-line bg-white/[0.015] px-3 py-2.5">
+                <div className="mt-3 flex items-start gap-2 rounded-lg border border-line bg-ink/[0.015] px-3 py-2.5">
                   <AlertTriangle size={13} className="mt-0.5 shrink-0 text-warn" />
                   <p className="text-[11px] leading-relaxed text-muted">
                     Extracted conditions are candidates for a rule. They do not change the engine until a reviewer approves the rule and its tests pass.
@@ -301,7 +303,7 @@ export function ResearchLab() {
           />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px] text-left text-xs">
-              <thead className="bg-white/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
+              <thead className="bg-ink/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
                 <tr>
                   <th className="px-4 py-2.5 font-medium sm:px-5">Rule</th>
                   <th className="px-4 py-2.5 font-medium">Category</th>
@@ -403,7 +405,7 @@ export function ResearchLab() {
                       onClick={() => setSelectedRuleId(r)}
                       className={cn(
                         'rounded-md border px-2 py-1 font-mono text-[10px] transition-colors',
-                        selectedRuleId === r ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-white/[0.02] text-ink2 hover:text-ink',
+                        selectedRuleId === r ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-ink/[0.02] text-ink2 hover:text-ink',
                       )}
                     >
                       {r}
@@ -411,7 +413,7 @@ export function ResearchLab() {
                   ))}
                 </div>
               </div>
-              <div className="flex items-start gap-2 rounded-lg border border-line bg-white/[0.015] px-3 py-2.5">
+              <div className="flex items-start gap-2 rounded-lg border border-line bg-ink/[0.015] px-3 py-2.5">
                 <BookOpen size={13} className="mt-0.5 shrink-0 text-muted" />
                 <p className="text-[11px] leading-relaxed text-muted">
                   Old circular clause 2 (₹12 lakh / ₹20 crore ceilings) is retained for audit only and is never cited as active evidence.
@@ -465,7 +467,7 @@ export function ResearchLab() {
             </div>
             <div className="overflow-hidden rounded-lg border border-line">
               <table className="w-full text-left text-xs">
-                <thead className="bg-white/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
+                <thead className="bg-ink/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
                   <tr>
                     <th className="px-3 py-2 font-medium">Test</th>
                     <th className="px-3 py-2 font-medium">Expectation</th>
@@ -506,7 +508,7 @@ export function ResearchLab() {
             />
           </div>
 
-          <div className="flex items-start gap-2.5 rounded-lg border border-line bg-white/[0.02] px-3 py-2.5">
+          <div className="flex items-start gap-2.5 rounded-lg border border-line bg-ink/[0.02] px-3 py-2.5">
             <AlertTriangle size={14} className="mt-0.5 shrink-0 text-warn" />
             <p className="text-[11px] leading-relaxed text-muted">
               Approving a rule changes what the deterministic engine executes for this demo workspace only. It is not a legal instrument and does not modify any official publication.

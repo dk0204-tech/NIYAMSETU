@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   BadgeCheck,
@@ -21,6 +21,7 @@ import { useDecision } from '@/hooks/useDecision';
 import { formatCrore, evaluateRegulatory, PATHWAY_LABEL } from '@/services/regulatory/engine';
 import type { BusinessProfile, FactProvenance, IngredientClass } from '@/types';
 import { cn, fmtDate, humanize, statusTone } from '@/utils';
+const TwinOrbit = lazy(() => import('@/components/shared/TwinOrbit').then((m) => ({ default: m.TwinOrbit })));
 
 const PROVENANCE_LABEL: Record<FactProvenance, string> = {
   owner_confirmed: 'Owner confirmed',
@@ -242,8 +243,10 @@ export function BusinessTwin() {
   return (
     <>
       <PageHeader
-        title={profile.legalName}
-        subtitle="Digital Twin — a structured, versioned model of the business. Every important fact carries its provenance, and every edit creates a new version."
+        index="02"
+        eyebrow="Business Digital Twin"
+        title={<>{profile.legalName.replace(/,?\s*Pvt\.?\s*Ltd\.?$/i, '')} <em>twin.</em></>}
+        subtitle="A structured, versioned model of the business. Every important fact carries its provenance, and every edit creates a new version."
         meta={
           <>
             <Badge tone="neutral" dot>Demo business</Badge>
@@ -261,6 +264,43 @@ export function BusinessTwin() {
         }
       />
 
+      <div className="mb-4 grid grid-cols-1 overflow-hidden rounded-card border border-line bg-[radial-gradient(110%_130%_at_100%_0%,rgba(200,240,101,0.07),transparent_55%)] lg:grid-cols-[1.15fr_1fr]">
+        <div className="flex flex-col justify-between gap-6 p-5 sm:p-6">
+          <div>
+            <p className="eyebrow">Living model · twin v{twinVersion}</p>
+            <p className="display mt-2 text-[28px] leading-[1.05] text-ink sm:text-[34px]">
+              One business. <em>Every fact, versioned.</em>
+            </p>
+            <p className="mt-3 max-w-lg text-xs leading-relaxed text-ink2">
+              Facts, documents, evidence and rules stay linked. Change one fact and the constellation re-evaluates deterministically.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-x-6 gap-y-3">
+            {[
+              ['Confirmed facts', String(Object.values(profile.facts).filter((f) => f.confirmed).length)],
+              ['Document extracts', String(documents.length)],
+              ['Committed versions', String(versions.length)],
+              ['Unresolved', String(profile.ingredients.filter((i) => i.classification === 'unresolved').length)],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{label}</p>
+                <p className="display mt-1 text-[24px] leading-none text-ink">{value}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="relative hidden min-h-[260px] border-l border-line lg:block">
+          <Suspense fallback={<div className="h-full w-full" />}>
+            <TwinOrbit tone={decision.status} compact />
+          </Suspense>
+          <div className="pointer-events-none absolute inset-x-5 bottom-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
+            <span>Facts</span>
+            <span>Documents</span>
+            <span>Rules</span>
+          </div>
+        </div>
+      </div>
+
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           { label: 'Twin version', value: `v${twinVersion}`, sub: 'Committed updates' },
@@ -270,7 +310,7 @@ export function BusinessTwin() {
         ].map((s) => (
           <Panel key={s.label} className="p-4">
             <p className="eyebrow">{s.label}</p>
-            <p className="mt-2 text-[18px] font-semibold leading-none tracking-[-0.02em] text-ink num">{s.value}</p>
+            <p className="display mt-2 text-[28px] leading-none text-ink num">{s.value}</p>
             <p className="mt-1.5 text-[11px] text-muted">{s.sub}</p>
           </Panel>
         ))}
@@ -347,7 +387,7 @@ export function BusinessTwin() {
               </dl>
               <div className="overflow-x-auto rounded-lg border border-line">
                 <table className="w-full min-w-[460px] text-left text-xs">
-                  <thead className="bg-white/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
+                  <thead className="bg-ink/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
                     <tr>
                       <th className="px-3 py-2 font-medium">Ingredient</th>
                       <th className="px-3 py-2 font-medium">Classification</th>
@@ -463,7 +503,7 @@ export function BusinessTwin() {
         />
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] text-left text-xs">
-            <thead className="bg-white/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
+            <thead className="bg-ink/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
               <tr>
                 <th className="px-4 py-2.5 font-medium sm:px-5">Fact</th>
                 <th className="px-4 py-2.5 font-medium">Current value</th>
@@ -591,7 +631,7 @@ export function BusinessTwin() {
                     type="checkbox"
                     checked={draft[key]}
                     onChange={(e) => setDraft({ ...draft, [key]: e.target.checked })}
-                    className="h-4 w-4 rounded border-lineStrong bg-bg accent-[#43d5c2]"
+                    className="h-4 w-4 rounded border-lineStrong bg-bg accent-[#c8f065]"
                   />
                   {label}
                 </label>

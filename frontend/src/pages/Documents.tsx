@@ -205,7 +205,9 @@ export function Documents() {
   return (
     <>
       <PageHeader
-        title="Document Intelligence"
+        index="05"
+        eyebrow="Document Intelligence"
+        title={<>Every page, <em>read and reconciled.</em></>}
         subtitle="Upload, extract, compare and validate. Each document carries independent checks; parsing a document is not proof that a government-issued certificate is authentic."
         meta={
           <>
@@ -235,8 +237,8 @@ export function Documents() {
       >
         <div className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-accent/25 bg-accent/10 text-accent">
-              <FileUp size={17} />
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-accent/30 bg-accent/[0.09] text-accent">
+              <FileUp size={18} />
             </span>
             <div>
               <p className="text-[13px] font-medium text-ink">Drag and drop a document here, or choose a file</p>
@@ -278,7 +280,7 @@ export function Documents() {
                 setSelectedId(null);
                 pushToast('info', `Scenario ${id.toUpperCase()} applied`, 'Open the premises or GST document to see the discrepancy.');
               }}
-              className="rounded-md border border-line bg-white/[0.03] px-2 py-1 text-[11px] text-ink2 transition-colors hover:border-accent/30 hover:text-accent"
+              className="rounded-md border border-line bg-ink/[0.03] px-2 py-1 text-[11px] text-ink2 transition-colors hover:border-accent/30 hover:text-accent"
             >
               {label}
             </button>
@@ -315,7 +317,7 @@ export function Documents() {
                   onClick={() => setStateFilter(id)}
                   className={cn(
                     'rounded-md border px-2 py-1 text-[10px] font-medium transition-colors',
-                    stateFilter === id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-white/[0.02] text-ink2 hover:text-ink',
+                    stateFilter === id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-ink/[0.02] text-ink2 hover:text-ink',
                   )}
                 >
                   {label}
@@ -340,7 +342,7 @@ export function Documents() {
                     aria-current={selected?.id === d.id}
                     className={cn(
                       'flex w-full items-start gap-2.5 px-3.5 py-3 text-left transition-colors',
-                      selected?.id === d.id ? 'bg-accent/[0.07]' : 'hover:bg-white/[0.03]',
+                      selected?.id === d.id ? 'bg-accent/[0.08]' : 'hover:bg-ink/[0.03]',
                     )}
                   >
                     <span className={cn('mt-0.5 shrink-0', selected?.id === d.id ? 'text-accent' : 'text-muted')}>
@@ -385,7 +387,7 @@ export function Documents() {
             <EmptyState icon={<FileText size={16} />} title="No document selected" description="Choose a file from the list, or upload a new one." className="py-20" />
           ) : (
             <>
-              <div className="scroll-thin relative flex min-h-[440px] items-start justify-center overflow-auto bg-[#0a0f15] p-5 sm:p-7">
+              <div className="scroll-thin grid-paper relative flex min-h-[460px] items-start justify-center overflow-auto bg-[#070809] p-5 sm:p-8">
                 <div style={{ transform: `scale(${zoom}) rotate(${rotation}deg)`, transition: 'transform 150ms ease' }} className="w-full origin-top">
                   {previewUrl ? (
                     previewUrl.mime.startsWith('image/') ? (
@@ -404,7 +406,7 @@ export function Documents() {
                   <span className="font-mono text-[11px] text-ink2">Page {page} of 3</span>
                   <button type="button" onClick={() => setPage((p) => Math.min(3, p + 1))} disabled={page >= 3 || !!previewUrl} aria-label="Next page" className="grid h-7 w-7 place-items-center rounded-md border border-line text-ink2 hover:text-ink disabled:opacity-35"><ChevronRight size={13} /></button>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                   {STATE_ORDER.map((s, i) => {
                     const currentIdx = STATE_ORDER.indexOf(selected.state === 'needs_review' ? 'compared' : selected.state);
                     const done = selected.state === 'validated' || selected.state === 'needs_review' ? i <= 3 : i <= currentIdx;
@@ -413,7 +415,7 @@ export function Documents() {
                         <span
                           className={cn(
                             'rounded px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-[0.05em]',
-                            done ? 'bg-accent/10 text-accent' : 'bg-white/[0.03] text-muted',
+                            done ? 'bg-accent/10 text-accent' : 'bg-ink/[0.03] text-muted',
                           )}
                         >
                           {s}
@@ -449,7 +451,7 @@ export function Documents() {
                 ) : (
                   <ul className="space-y-1.5">
                     {selected.extracted.map((f, i) => (
-                      <li key={i} className={cn('rounded-lg border px-3 py-2', f.status === 'mismatch' ? 'border-danger/35 bg-danger/[0.06]' : f.status === 'unconfirmed' ? 'border-warn/30 bg-warn/[0.05]' : 'border-line bg-white/[0.02]')}>
+                      <li key={i} className={cn('rounded-lg border px-3 py-2', f.status === 'mismatch' ? 'border-danger/35 bg-danger/[0.06]' : f.status === 'unconfirmed' ? 'border-warn/30 bg-warn/[0.05]' : 'border-line bg-ink/[0.02]')}>
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-[10px] font-medium uppercase tracking-[0.07em] text-muted">{f.label}</p>
                           <StatusBadge status={f.status} className="!text-[9px]" />
@@ -463,7 +465,7 @@ export function Documents() {
 
               <div>
                 <p className="eyebrow mb-2">Business profile comparison</p>
-                <dl className="space-y-1.5 rounded-lg border border-line bg-white/[0.015] p-3">
+                <dl className="space-y-1.5 rounded-lg border border-line bg-ink/[0.015] p-3">
                   <div className="flex items-start justify-between gap-3">
                     <dt className="text-[11px] text-muted">Twin legal name</dt>
                     <dd className="max-w-[60%] text-right text-[11px] font-medium text-ink">{profile.legalName}</dd>

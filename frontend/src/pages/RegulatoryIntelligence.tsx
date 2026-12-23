@@ -62,7 +62,7 @@ function TraceList({ steps, onEvidence }: { steps: TraceStep[]; onEvidence: () =
                 type="button"
                 onClick={() => setOpen((o) => ({ ...o, [step.id]: !o[step.id] }))}
                 aria-expanded={isOpen}
-                className="flex w-full items-start justify-between gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-white/[0.03]"
+                className="flex w-full items-start justify-between gap-3 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-ink/[0.03]"
               >
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-2">
@@ -144,7 +144,7 @@ function RuleRow({ rule, onSource }: { rule: RuleEvaluation; onSource: () => voi
             <p className="eyebrow mb-2">Outcome</p>
             <p className="text-xs leading-relaxed text-ink">{rule.outcome}</p>
             <p className="eyebrow mb-1.5 mt-3.5">Supporting source</p>
-            <button type="button" onClick={onSource} className="flex w-full items-start gap-2.5 rounded-lg border border-line bg-white/[0.02] px-3 py-2.5 text-left transition-colors hover:border-accent/30">
+            <button type="button" onClick={onSource} className="flex w-full items-start gap-2.5 rounded-lg border border-line bg-ink/[0.02] px-3 py-2.5 text-left transition-colors hover:border-accent/30">
               <BookOpen size={14} className="mt-0.5 shrink-0 text-accent" />
               <span className="min-w-0">
                 <span className="block font-mono text-[11px] text-ink">{rule.sourceId} · {rule.clause}</span>
@@ -251,7 +251,9 @@ export function RegulatoryIntelligence() {
   return (
     <>
       <PageHeader
-        title="Regulatory Intelligence"
+        index="04"
+        eyebrow="Regulatory Intelligence"
+        title={<>The decision, <em>fully traced.</em></>}
         subtitle="An inspectable, evidence-backed candidate pathway. Every conclusion is linked to a versioned rule and an official source extract."
         meta={
           <>
@@ -279,12 +281,12 @@ export function RegulatoryIntelligence() {
           <div className="p-4 sm:p-5">
             <p className="eyebrow">Recommended candidate pathway</p>
             <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-1.5">
-              <p className="text-[32px] font-semibold leading-none tracking-[-0.03em] text-ink">{decision.pathwayLabel}</p>
+              <p className="display text-[42px] leading-[0.95] text-ink">{decision.pathwayLabel}</p>
               <Badge tone="accent">{decision.form}</Badge>
             </div>
             <p className="mt-3 text-[13px] leading-relaxed text-ink2">{decision.summary}</p>
 
-            <dl className="mt-4 space-y-0 divide-y divide-line rounded-lg border border-line bg-white/[0.015] px-3.5">
+            <dl className="mt-4 space-y-0 divide-y divide-line rounded-xl border border-line bg-ink/[0.02] px-3.5">
               {[
                 ['Applicable business category', profile.productCategory || 'Not classified'],
                 ['Evaluation status', humanize(decision.status)],
@@ -368,7 +370,7 @@ export function RegulatoryIntelligence() {
                 onClick={() => setReqFilter(id)}
                 className={cn(
                   'rounded-md border px-2 py-1 text-[11px] font-medium transition-colors',
-                  reqFilter === id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-white/[0.02] text-ink2 hover:text-ink',
+                  reqFilter === id ? 'border-accent/40 bg-accent/10 text-accent' : 'border-line bg-ink/[0.02] text-ink2 hover:text-ink',
                 )}
               >
                 {label}
@@ -409,7 +411,7 @@ export function RegulatoryIntelligence() {
                   onClick={() => openEvidence(i)}
                   className="hover-row flex w-full items-start gap-3 px-4 py-3.5 text-left sm:px-5"
                 >
-                  <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border border-line bg-white/[0.03] text-ink2">
+                  <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border border-line bg-ink/[0.03] text-ink2">
                     <FileText size={13} />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -444,7 +446,7 @@ export function RegulatoryIntelligence() {
         </Panel>
 
         {/* F. Uncertainty and escalation */}
-        <Panel className={`lg:col-span-12 ${decision.unresolved.length || decision.unmet.length || decision.missingDocs.length ? 'border-warn/25' : ''}`}>
+        <Panel className={`lg:col-span-12 ${decision.unresolved.length || decision.unmet.length || decision.missingDocs.length ? 'border-warn/30 bg-[linear-gradient(140deg,rgba(240,177,74,0.05),transparent_45%)]' : ''}`}>
           <PanelHeader
             title="Uncertainty and escalation"
             subtitle="Conflicts, missing facts and unresolved regulatory classifications. No unsupported final conclusion is issued."
@@ -476,7 +478,7 @@ export function RegulatoryIntelligence() {
                 tone: 'warn' as const,
               },
             ].map((block) => (
-              <div key={block.title} className="rounded-lg border border-line bg-white/[0.015] p-3.5">
+              <div key={block.title} className="rounded-lg border border-line bg-ink/[0.015] p-3.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold text-ink">{block.title}</p>
                   <Badge tone={block.items.length ? block.tone : 'ok'}>{block.items.length}</Badge>
@@ -549,7 +551,7 @@ export function RegulatoryIntelligence() {
             <label htmlFor="esc-clarify" className="label">Requested clarification</label>
             <textarea id="esc-clarify" rows={2} className="w-full rounded-lg border border-line bg-bg/60 px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent/60 focus:outline-none" value={escClarify} onChange={(e) => setEscClarify(e.target.value)} />
           </div>
-          <p className="rounded-lg border border-line bg-white/[0.02] px-3 py-2.5 text-[11px] leading-relaxed text-muted">
+          <p className="rounded-lg border border-line bg-ink/[0.02] px-3 py-2.5 text-[11px] leading-relaxed text-muted">
             Case {caseId} · Decision {decision.decisionId} · Business twin facts and supporting extracts are attached automatically.
           </p>
         </div>

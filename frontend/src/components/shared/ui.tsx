@@ -137,7 +137,7 @@ export function PageHeader({
   index,
   eyebrow,
 }: {
-  title: string;
+  title: ReactNode;
   subtitle?: string;
   actions?: ReactNode;
   meta?: ReactNode;

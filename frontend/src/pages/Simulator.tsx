@@ -224,7 +224,9 @@ export function Simulator() {
   return (
     <>
       <PageHeader
-        title="Scenario Simulator"
+        index="07"
+        eyebrow="Scenario Simulator"
+        title={<>Every what-if, <em>fully explained.</em></>}
         subtitle="Change business facts and watch the deterministic ruleset re-run. Simulations are temporary until you commit them. One change does not always change the pathway."
         meta={
           <>
@@ -260,7 +262,7 @@ export function Simulator() {
               key={id}
               type="button"
               onClick={() => loadScenario(id as 's1' | 's2' | 's3' | 's4' | 's5')}
-              className="rounded-lg border border-line bg-white/[0.03] px-2.5 py-1.5 text-[11px] font-medium text-ink2 transition-colors hover:border-accent/35 hover:text-accent"
+              className="rounded-lg border border-line bg-ink/[0.03] px-2.5 py-1.5 text-[11px] font-medium text-ink2 transition-colors hover:border-accent/35 hover:text-accent"
             >
               {label}
             </button>
@@ -314,12 +316,12 @@ export function Simulator() {
                 step="0.1"
                 value={Math.min(60, Number(draft.turnover) || 0.1)}
                 onChange={(e) => update({ turnover: e.target.value })}
-                className="mt-2 w-full accent-[#43d5c2]"
+                className="mt-2 w-full accent-[#c8f065]"
               />
               <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] text-muted">
                 <span>₹0.1 cr</span>
-                <span className="rounded bg-white/[0.04] px-1.5 py-0.5">₹1.5 cr</span>
-                <span className="rounded bg-white/[0.04] px-1.5 py-0.5">₹50 cr</span>
+                <span className="rounded bg-ink/[0.04] px-1.5 py-0.5">₹1.5 cr</span>
+                <span className="rounded bg-ink/[0.04] px-1.5 py-0.5">₹50 cr</span>
                 <span>₹60 cr</span>
               </div>
               <input
@@ -334,7 +336,7 @@ export function Simulator() {
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {[1.2, 1.5, 2, 50, 50.1, 60].map((v) => (
-                  <button key={v} type="button" onClick={() => update({ turnover: String(v) })} className="rounded-md border border-line bg-white/[0.02] px-2 py-1 font-mono text-[10px] text-ink2 hover:border-accent/30 hover:text-accent">
+                  <button key={v} type="button" onClick={() => update({ turnover: String(v) })} className="rounded-md border border-line bg-ink/[0.02] px-2 py-1 font-mono text-[10px] text-ink2 hover:border-accent/30 hover:text-accent">
                     ₹{v} cr
                   </button>
                 ))}
@@ -383,7 +385,7 @@ export function Simulator() {
                   ['hasProductApproval', 'Product approval on record'],
                 ] as const).map(([key, label]) => (
                   <label key={key} className="flex cursor-pointer items-center gap-2.5 text-xs text-ink2">
-                    <input type="checkbox" checked={draft[key]} onChange={(e) => update({ [key]: e.target.checked })} className="h-4 w-4 rounded border-lineStrong bg-bg accent-[#43d5c2]" />
+                    <input type="checkbox" checked={draft[key]} onChange={(e) => update({ [key]: e.target.checked })} className="h-4 w-4 rounded border-lineStrong bg-bg accent-[#c8f065]" />
                     {label}
                   </label>
                 ))}
@@ -419,7 +421,7 @@ export function Simulator() {
             <div className="p-4 sm:p-5">
               <p className="eyebrow">Simulated candidate pathway</p>
               <div className="mt-2 flex flex-wrap items-end gap-2">
-                <p className={cn('text-[28px] font-semibold leading-none tracking-[-0.03em]', pathwayChanged ? 'text-gold' : 'text-ink')}>{PATHWAY_LABEL[simulated.pathway]}</p>
+                <p className={cn('display text-[40px] leading-[0.95]', pathwayChanged ? 'text-gold' : 'text-ink')}>{PATHWAY_LABEL[simulated.pathway]}</p>
                 <Badge tone="accent">{simulated.form}</Badge>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-ink2">{simulated.summary}</p>
@@ -526,7 +528,7 @@ export function Simulator() {
           />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-xs">
-              <thead className="bg-white/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
+              <thead className="bg-ink/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
                 <tr>
                   <th className="px-4 py-2.5 font-medium sm:px-5">Attribute</th>
                   <th className="px-4 py-2.5 font-medium">Before (current twin)</th>

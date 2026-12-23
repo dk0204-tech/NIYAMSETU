@@ -157,7 +157,9 @@ export function Readiness() {
   return (
     <>
       <PageHeader
-        title="Regulatory Readiness Workspace"
+        index="06"
+        eyebrow="Readiness Workspace"
+        title={<>From gap to <em>ready.</em></>}
         subtitle="The single preparation area: review the snapshot, close requirement gaps, prepare the mock application and export demonstration reports."
         meta={
           <>
@@ -212,7 +214,7 @@ export function Readiness() {
           <div className="p-4 sm:p-5">
             <p className="eyebrow">Candidate pathway</p>
             <div className="mt-2 flex flex-wrap items-end gap-2">
-              <p className="text-[28px] font-semibold leading-none tracking-[-0.03em] text-ink">{decision.pathwayLabel}</p>
+              <p className="display text-[38px] leading-[0.95] text-ink">{decision.pathwayLabel}</p>
               <Badge tone="accent">{decision.form}</Badge>
             </div>
             <p className="mt-2.5 text-[13px] leading-relaxed text-ink2">{decision.summary}</p>
@@ -222,8 +224,8 @@ export function Readiness() {
                 ['Unmet', decision.unmet.length, 'danger'],
                 ['Unresolved', decision.unresolved.length, 'warn'],
               ].map(([label, count, tone]) => (
-                <div key={String(label)} className="rounded-lg border border-line bg-white/[0.015] px-2.5 py-2.5 text-center">
-                  <p className={cn('text-lg font-semibold leading-none num', count === 0 ? 'text-ok' : tone === 'danger' ? 'text-danger' : 'text-warn')}>{count as number}</p>
+                <div key={String(label)} className="rounded-lg border border-line bg-ink/[0.015] px-2.5 py-2.5 text-center">
+                  <p className={cn('display text-[26px] leading-none num', count === 0 ? 'text-ok' : tone === 'danger' ? 'text-danger' : 'text-warn')}>{count as number}</p>
                   <p className="mt-1 text-[10px] text-muted">{label}</p>
                 </div>
               ))}
@@ -333,7 +335,7 @@ export function Readiness() {
           />
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-xs">
-              <thead className="bg-white/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
+              <thead className="bg-ink/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
                 <tr>
                   <th className="px-4 py-2.5 font-medium sm:px-5">Field</th>
                   <th className="px-4 py-2.5 font-medium">Value from twin / preparation</th>
@@ -371,7 +373,7 @@ export function Readiness() {
               { kind: 'mock-application' as ReportKind, title: `Mock ${decision.form} application`, desc: `Structured ${decision.form} with confirmed, pending and missing fields, marked “Mock — not filed”.`, icon: FileText, tone: 'gold' },
               { kind: 'escalation' as ReportKind, title: 'Escalation request', desc: 'Human-review request with conflict, evidence, clarification and reviewer notes. Not dispatched.', icon: AlertTriangle, tone: 'warn' },
             ].map((r) => (
-              <div key={r.kind} className="flex flex-col rounded-xl border border-line bg-white/[0.015] p-4">
+              <div key={r.kind} className="flex flex-col rounded-xl border border-line bg-ink/[0.015] p-4">
                 <span className={cn('grid h-9 w-9 place-items-center rounded-lg border', r.tone === 'accent' ? 'border-accent/25 bg-accent/10 text-accent' : r.tone === 'gold' ? 'border-gold/25 bg-gold/10 text-gold' : 'border-warn/25 bg-warn/10 text-warn')}>
                   <r.icon size={16} />
                 </span>

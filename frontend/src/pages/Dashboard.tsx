@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -18,7 +18,7 @@ import { useAppStore } from '@/stores/useAppStore';
 import { useDecision } from '@/hooks/useDecision';
 import { formatCrore } from '@/services/regulatory/engine';
 import { WorkflowProgress, buildStages } from '@/components/dashboard/WorkflowProgress';
-import { TwinOrbit } from '@/components/shared/TwinOrbit';
+const TwinOrbit = lazy(() => import('@/components/shared/TwinOrbit').then((m) => ({ default: m.TwinOrbit })));
 import { cn, timeAgo } from '@/utils';
 
 const ACTIVITY_ICON: Record<string, typeof Activity> = {
@@ -223,7 +223,9 @@ export function Dashboard() {
               </span>
             </div>
             <div className="relative h-[330px] w-full sm:h-[360px]">
-              <TwinOrbit tone={decision.status} />
+              <Suspense fallback={<div className="h-full w-full" />}>
+                <TwinOrbit tone={decision.status} />
+              </Suspense>
               <div className="pointer-events-none absolute inset-x-5 bottom-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
                 <span>Facts</span>
                 <span>Documents</span>

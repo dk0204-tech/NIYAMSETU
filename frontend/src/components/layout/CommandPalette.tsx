@@ -125,7 +125,7 @@ export function CommandPalette() {
                 className="h-14 flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted focus:outline-none"
                 aria-label="Command palette search"
               />
-              <kbd className="rounded border border-line bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-muted">ESC</kbd>
+              <kbd className="rounded border border-line bg-ink/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-muted">ESC</kbd>
             </div>
             <div className="scroll-thin max-h-[52vh] overflow-y-auto p-2">
               {filtered.length === 0 && <p className="px-3 py-8 text-center text-xs text-muted">No commands match “{query}”.</p>}
@@ -145,7 +145,7 @@ export function CommandPalette() {
                           onClick={() => execute(item)}
                           className={cn(
                             'flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors',
-                            idx === active ? 'bg-accent/[0.09]' : 'hover:bg-white/[0.04]',
+                            idx === active ? 'bg-accent/[0.09]' : 'hover:bg-ink/[0.04]',
                           )}
                         >
                           <span className={cn('shrink-0', idx === active ? 'text-accent' : 'text-muted')}>{item.icon}</span>

@@ -105,14 +105,16 @@ export function Settings() {
         <span className="block text-[13px] font-medium text-ink">{label}</span>
         <span className="mt-0.5 block text-[11px] leading-relaxed text-muted">{desc}</span>
       </span>
-      <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 rounded border-lineStrong bg-bg accent-[#43d5c2]" />
+      <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 rounded border-lineStrong bg-bg accent-[#c8f065]" />
     </label>
   );
 
   return (
     <>
       <PageHeader
-        title="Settings"
+        index="10"
+        eyebrow="Settings"
+        title={<>Workspace <em>controls.</em></>}
         subtitle="Profile, workspace preferences, voice and notification controls, API configuration status and demonstration data management."
         meta={
           <>
@@ -215,7 +217,7 @@ export function Settings() {
         <Panel className="lg:col-span-5">
           <PanelHeader title="API configuration status" subtitle="Versioned API base URL from environment" icon={<PlugZap size={15} />} />
           <div className="space-y-3 p-4 sm:p-5">
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white/[0.015] px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-ink/[0.015] px-3 py-2.5">
               <div className="min-w-0">
                 <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-muted">VITE_API_URL</p>
                 <p className="mt-0.5 truncate font-mono text-[11px] text-ink">{api.baseUrl || 'Not configured'}</p>
@@ -246,14 +248,14 @@ export function Settings() {
         <Panel className="lg:col-span-7">
           <PanelHeader title="Data management" subtitle="Demo reset and audit export" icon={<Database size={15} />} />
           <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5">
-            <div className="rounded-xl border border-line bg-white/[0.015] p-4">
+            <div className="rounded-xl border border-line bg-ink/[0.015] p-4">
               <p className="text-[13px] font-semibold text-ink">Reset demonstration data</p>
               <p className="mt-1 text-[11px] leading-relaxed text-muted">Restore the seeded Annapurna Foods case: ₹1.2 crore, one premises, seven validated documents, open baseline decision.</p>
               <Button variant="danger" size="sm" className="mt-3" onClick={() => setResetOpen(true)}>
                 <RotateCcw size={13} /> Reset demo data
               </Button>
             </div>
-            <div className="rounded-xl border border-line bg-white/[0.015] p-4">
+            <div className="rounded-xl border border-line bg-ink/[0.015] p-4">
               <p className="text-[13px] font-semibold text-ink">Export audit trail</p>
               <p className="mt-1 text-[11px] leading-relaxed text-muted">Download a JSON snapshot of audit entries, activity, twin versions and case metadata.</p>
               <Button variant="secondary" size="sm" className="mt-3" onClick={exportAudit}>
