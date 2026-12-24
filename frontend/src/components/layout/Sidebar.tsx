@@ -6,6 +6,7 @@ import { useUiStore } from '@/stores/useUiStore';
 import { useAppStore } from '@/stores/useAppStore';
 import { useDecision } from '@/hooks/useDecision';
 import { cn } from '@/utils';
+import { isHeldStatus } from '@/services/regulatory/engine';
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
   if (compact) {
@@ -33,7 +34,7 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
   const badgeFor = (path: string): { count: number; tone: 'warn' | 'danger' } | null => {
     if (path === '/app/escalations' && openEscalations > 0) return { count: openEscalations, tone: 'danger' };
     if (path === '/app/documents' && reviewDocs > 0) return { count: reviewDocs, tone: 'warn' };
-    if (path === '/app/regulatory' && decision.status === 'needs_clarification') return { count: 1, tone: 'warn' };
+    if (path === '/app/regulatory' && isHeldStatus(decision.status)) return { count: 1, tone: 'warn' };
     return null;
   };
 
@@ -211,7 +212,7 @@ export function MobileNav() {
           <NavList collapsed={false} onNavigate={() => setMobileNav(false)} />
         </div>
         <div className="border-t border-line px-5 py-3">
-          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Demo data · Not an official FSSAI service</p>
+          <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted">Demo data · Not an official government service</p>
         </div>
       </motion.aside>
     </div>

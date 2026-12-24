@@ -18,52 +18,60 @@ import { PageHeader, Badge, Button, Panel, PanelHeader, StatusBadge, Modal, KV, 
 import { toast } from '@/components/shared/Toast';
 import { useAppStore } from '@/stores/useAppStore';
 import { useDecision } from '@/hooks/useDecision';
-import { formatCrore, evaluateRegulatory, PATHWAY_LABEL } from '@/services/regulatory/engine';
-import type { BusinessProfile, FactProvenance, IngredientClass } from '@/types';
+import { formatCrore, formatState, evaluateRegulatory, PATHWAY_LABEL } from '@/services/regulatory/engine';
+import type { BusinessProfile, FactProvenance } from '@/types';
 import { cn, fmtDate, humanize, statusTone } from '@/utils';
 const TwinOrbit = lazy(() => import('@/components/shared/TwinOrbit').then((m) => ({ default: m.TwinOrbit })));
 const AeroShards = lazy(() => import('@/components/shared/AeroShards').then((m) => ({ default: m.default }))) as unknown as ComponentType<Record<string, any>>;
 
 const PROVENANCE_LABEL: Record<FactProvenance, string> = {
-  owner_confirmed: 'Owner confirmed',
-  document_extracted: 'Document extract',
-  inferred: 'Inferred',
-  system: 'System',
+  USER_CONFIRMED: 'User confirmed',
+  DOCUMENT_EXTRACTED: 'Document extracted',
+  AI_INFERRED: 'AI inferred',
+  SYSTEM_CALCULATED: 'System calculated',
+  UNKNOWN: 'Unknown',
+  CONFLICTED: 'Conflicted',
 };
 
 const PROVENANCE_TONE: Record<FactProvenance, 'ok' | 'accent' | 'warn' | 'neutral'> = {
-  owner_confirmed: 'ok',
-  document_extracted: 'accent',
-  inferred: 'warn',
-  system: 'neutral',
+  USER_CONFIRMED: 'ok',
+  DOCUMENT_EXTRACTED: 'accent',
+  AI_INFERRED: 'warn',
+  SYSTEM_CALCULATED: 'neutral',
+  UNKNOWN: 'warn',
+  CONFLICTED: 'warn',
 };
 
 const FACT_ROWS: { key: keyof BusinessProfile; label: string }[] = [
   { key: 'legalName', label: 'Legal name' },
   { key: 'entityType', label: 'Entity type' },
   { key: 'state', label: 'State' },
+  { key: 'district', label: 'District' },
+  { key: 'municipality', label: 'Municipality' },
   { key: 'address', label: 'Premises address' },
   { key: 'activity', label: 'Business activity' },
   { key: 'turnoverCrore', label: 'Annual turnover' },
-  { key: 'capacityKgPerDay', label: 'Production capacity' },
   { key: 'premisesCount', label: 'Operating premises' },
-  { key: 'productCategory', label: 'Product classification' },
-  { key: 'classificationConfirmed', label: 'Classification confirmed' },
-  { key: 'ingredients', label: 'Ingredients' },
-  { key: 'importing', label: 'Importing' },
-  { key: 'exporting', label: 'Exporting' },
-  { key: 'proprietaryFood', label: 'Proprietary food' },
-  { key: 'nonSpecifiedIngredients', label: 'Non-specified ingredients' },
-  { key: 'hasProductApproval', label: 'Product approval on record' },
-  { key: 'milling', label: 'Milling operation' },
+  { key: 'premisesOwnership', label: 'Premises ownership' },
+  { key: 'reportedWorkers', label: 'Reported workers' },
+  { key: 'verifiedLegalEmployeeCount', label: 'Verified legal employee count' },
+  { key: 'employeeCountStatus', label: 'Employee count status' },
+  { key: 'workforceIncludesOwner', label: 'Workforce includes owner' },
+  { key: 'hasTraineesOrContractors', label: 'Has trainees or contractors' },
+  { key: 'commencementDate', label: 'Commencement date' },
+  { key: 'isManufacturingWorkshop', label: 'Manufacturing workshop' },
+  { key: 'investmentCrore', label: 'Investment (crore)' },
+  { key: 'gstRegistered', label: 'GST registered' },
+  { key: 'udyamRegistered', label: 'Udyam registered' },
+  { key: 'premisesProofAvailable', label: 'Premises proof available' },
+  { key: 'interstateOperations', label: 'Interstate operations' },
 ];
 
 function displayValue(key: keyof BusinessProfile, profile: BusinessProfile): string {
   const v = profile[key];
-  if (key === 'turnoverCrore') return formatCrore(v as number);
-  if (key === 'capacityKgPerDay') return `${v} kg/day`;
-  if (key === 'ingredients') return (v as BusinessProfile['ingredients']).map((i) => `${i.name} (${i.classification.replace('_', ' ')})`).join('; ');
+  if (key === 'turnoverCrore' || key === 'investmentCrore') return formatCrore(v as number | null);
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+  if (v === null) return '—';
   if (Array.isArray(v)) return v.join('; ');
   return String(v);
 }
@@ -72,41 +80,51 @@ interface DraftState {
   legalName: string;
   entityType: string;
   state: string;
+  district: string;
+  municipality: string;
   address: string;
   turnoverCrore: string;
-  capacityKgPerDay: string;
   premisesCount: string;
-  productCategory: string;
-  operatingStates: string;
-  products: string;
-  importing: boolean;
-  exporting: boolean;
-  proprietaryFood: boolean;
-  nonSpecifiedIngredients: boolean;
-  hasProductApproval: boolean;
-  milling: boolean;
-  classificationConfirmed: boolean;
+  premisesOwnership: string;
+  reportedWorkers: string;
+  verifiedLegalEmployeeCount: string;
+  employeeCountStatus: string;
+  workforceIncludesOwner: boolean;
+  hasTraineesOrContractors: boolean;
+  commencementDate: string;
+  isManufacturingWorkshop: boolean;
+  investmentCrore: string;
+  gstRegistered: boolean;
+  udyamRegistered: boolean;
+  premisesProofAvailable: boolean;
+  interstateOperations: boolean;
+  profileVersion: number;
 }
 
 function toDraft(p: BusinessProfile): DraftState {
   return {
     legalName: p.legalName,
-    entityType: p.entityType,
-    state: p.state,
-    address: p.address,
-    turnoverCrore: String(p.turnoverCrore),
-    capacityKgPerDay: String(p.capacityKgPerDay),
-    premisesCount: String(p.premisesCount),
-    productCategory: p.productCategory,
-    operatingStates: p.operatingStates.join(', '),
-    products: p.products.join('; '),
-    importing: p.importing,
-    exporting: p.exporting,
-    proprietaryFood: p.proprietaryFood,
-    nonSpecifiedIngredients: p.nonSpecifiedIngredients,
-    hasProductApproval: p.hasProductApproval,
-    milling: p.milling,
-    classificationConfirmed: p.classificationConfirmed,
+    entityType: p.entityType ?? '—',
+    state: p.state ?? '—' ,
+    district: p.district ?? '—',
+    municipality: p.municipality ?? '—',
+    address: p.address ?? '—',
+    turnoverCrore: String(p.turnoverCrore ?? 0),
+    premisesCount: String(p.premisesCount ?? 0),
+    premisesOwnership: p.premisesOwnership ?? '—',
+    reportedWorkers: p.reportedWorkers !== null ? String(p.reportedWorkers) : '—',
+    verifiedLegalEmployeeCount: p.verifiedLegalEmployeeCount !== null ? String(p.verifiedLegalEmployeeCount) : '',
+    employeeCountStatus: p.employeeCountStatus ?? 'NEEDS_CLARIFICATION',
+    workforceIncludesOwner: p.workforceIncludesOwner ?? false,
+    hasTraineesOrContractors: p.hasTraineesOrContractors ?? false,
+    commencementDate: p.commencementDate ?? '—',
+    isManufacturingWorkshop: p.isManufacturingWorkshop ?? false,
+    investmentCrore: p.investmentCrore !== null ? String(p.investmentCrore) : '0',
+    gstRegistered: p.gstRegistered ?? false,
+    udyamRegistered: p.udyamRegistered ?? false,
+    premisesProofAvailable: p.premisesProofAvailable ?? false,
+    interstateOperations: p.interstateOperations ?? false,
+    profileVersion: p.profileVersion ?? 1,
   };
 }
 
@@ -125,10 +143,6 @@ export function BusinessTwin() {
   const [draft, setDraft] = useState<DraftState>(() => toDraft(profile));
   const [draftError, setDraftError] = useState('');
   const [whatIf, setWhatIf] = useState<ReturnType<typeof evaluateRegulatory> | null>(null);
-  const [ingOpen, setIngOpen] = useState(false);
-  const [ingName, setIngName] = useState('');
-  const [ingClass, setIngClass] = useState<IngredientClass>('standardised');
-  const [ingError, setIngError] = useState('');
   const [webgpu, setWebgpu] = useState(false);
   const [shardsFailed, setShardsFailed] = useState(false);
 
@@ -140,40 +154,46 @@ export function BusinessTwin() {
 
   const draftPatch = useMemo<Partial<BusinessProfile>>(() => {
     const turnover = Number(draft.turnoverCrore);
-    const capacity = Number(draft.capacityKgPerDay);
     const premises = Number(draft.premisesCount);
+    const workers = Number(draft.reportedWorkers);
+    const verified = draft.verifiedLegalEmployeeCount !== null ? Number(draft.verifiedLegalEmployeeCount) : null;
+    const investment = draft.investmentCrore !== null ? Number(draft.investmentCrore) : null;
     return {
       legalName: draft.legalName.trim(),
-      entityType: draft.entityType,
-      state: draft.state,
+      entityType: draft.entityType ?? profile.entityType,
+      state: draft.state ?? profile.state,
+      district: draft.district ?? profile.district,
+      municipality: draft.municipality ?? profile.municipality,
       address: draft.address.trim(),
       turnoverCrore: Number.isFinite(turnover) ? turnover : profile.turnoverCrore,
-      capacityKgPerDay: Number.isFinite(capacity) ? Math.round(capacity) : profile.capacityKgPerDay,
       premisesCount: Number.isFinite(premises) ? Math.max(1, Math.round(premises)) : profile.premisesCount,
-      productCategory: draft.productCategory,
-      operatingStates: draft.operatingStates.split(',').map((s) => s.trim()).filter(Boolean),
-      products: draft.products.split(';').map((s) => s.trim()).filter(Boolean),
-      importing: draft.importing,
-      exporting: draft.exporting,
-      proprietaryFood: draft.proprietaryFood,
-      nonSpecifiedIngredients: draft.nonSpecifiedIngredients,
-      hasProductApproval: draft.hasProductApproval,
-      milling: draft.milling,
-      classificationConfirmed: draft.classificationConfirmed,
+      premisesOwnership: (draft.premisesOwnership ?? profile.premisesOwnership) as BusinessProfile['premisesOwnership'],
+      reportedWorkers: Number.isFinite(workers) ? workers : (Number.isFinite(profile.reportedWorkers) ? profile.reportedWorkers : null),
+      verifiedLegalEmployeeCount: verified,
+      employeeCountStatus: (draft.employeeCountStatus ?? profile.employeeCountStatus) as BusinessProfile['employeeCountStatus'],
+      workforceIncludesOwner: draft.workforceIncludesOwner ?? profile.workforceIncludesOwner,
+      hasTraineesOrContractors: draft.hasTraineesOrContractors ?? profile.hasTraineesOrContractors,
+      commencementDate: draft.commencementDate ?? profile.commencementDate,
+      isManufacturingWorkshop: draft.isManufacturingWorkshop ?? profile.isManufacturingWorkshop,
+      investmentCrore: investment,
+      gstRegistered: draft.gstRegistered ?? profile.gstRegistered,
+      udyamRegistered: draft.udyamRegistered ?? profile.udyamRegistered,
+      premisesProofAvailable: draft.premisesProofAvailable ?? profile.premisesProofAvailable,
+      profileVersion: draft.profileVersion ?? profile.profileVersion,
+      interstateOperations: draft.interstateOperations ?? profile.interstateOperations,
     };
   }, [draft, profile]);
 
   const validateDraft = (): string | null => {
     if (draft.legalName.trim().length < 3) return 'Legal name must be at least 3 characters.';
     if (draft.address.trim().length < 6) return 'Enter a premises address of at least 6 characters.';
-    if (!draft.productCategory.trim()) return 'Product classification cannot be empty.';
-    const t = Number(draft.turnoverCrore);
+      const t = Number(draft.turnoverCrore);
     if (!Number.isFinite(t) || t <= 0) return 'Turnover must be a number greater than 0.';
     if (t > 5000) return 'Turnover above ₹5,000 crore is outside this demo ruleset.';
-    const c = Number(draft.capacityKgPerDay);
-    if (!Number.isFinite(c) || c <= 0) return 'Production capacity must be greater than 0 kg/day.';
-    const p = Number(draft.premisesCount);
-    if (!Number.isFinite(p) || p < 1 || p > 50) return 'Premises count must be between 1 and 50.';
+    const r = Number(draft.reportedWorkers);
+    if (!Number.isFinite(r) || r < 0 || r > 500) return 'Reported workers must be between 0 and 500.';
+    const e = Number(draft.verifiedLegalEmployeeCount);
+    if (e !== null && (!Number.isFinite(e) || e < 0)) return 'Verified legal employee count must be >= 0.';
     return null;
   };
 
@@ -197,7 +217,7 @@ export function BusinessTwin() {
       setDraftError('No changes to save. Edit a field first.');
       return;
     }
-    commitProfile(draftPatch, `Owner update: ${changedKeys.map((k) => humanize(String(k))).join(', ')}`);
+    commitProfile(draftPatch, `Profile updated: ${changedKeys.map((k) => humanize(String(k))).join(', ')}`);
     setEditOpen(false);
     setWhatIf(null);
     toast('success', 'Business twin updated', `Saved as committed version v${twinVersion + 1}. Decision re-evaluated.`);
@@ -212,39 +232,6 @@ export function BusinessTwin() {
     const result = evaluateRegulatory({ ...profile, ...draftPatch }, documents, caseId, { simulation: true });
     setWhatIf(result);
     setDraftError('');
-  };
-
-  const addIngredient = () => {
-    const name = ingName.trim();
-    if (name.length < 2) {
-      setIngError('Enter an ingredient name.');
-      return;
-    }
-    if (profile.ingredients.some((i) => i.name.toLowerCase() === name.toLowerCase())) {
-      setIngError('This ingredient is already listed.');
-      return;
-    }
-    const nextClassification = ingClass === 'unresolved' ? false : profile.classificationConfirmed;
-    commitProfile(
-      {
-        ingredients: [...profile.ingredients, { name, classification: ingClass }],
-        nonSpecifiedIngredients: ingClass === 'non_specified' ? true : profile.nonSpecifiedIngredients,
-        classificationConfirmed: nextClassification,
-        productCategory: ingClass === 'unresolved' ? 'Unresolved — requires clarification' : profile.productCategory,
-        productClassification: ingClass === 'unresolved' ? 'Unresolved — requires clarification' : profile.productClassification,
-      },
-      `Ingredient added: ${name} (${ingClass.replace('_', ' ')})`,
-    );
-    setIngOpen(false);
-    setIngName('');
-    setIngClass('standardised');
-    setIngError('');
-    toast('success', 'Ingredient added', ingClass === 'unresolved' ? 'Classification is unresolved; clarification requested.' : 'Business twin updated.');
-  };
-
-  const removeIngredient = (name: string) => {
-    commitProfile({ ingredients: profile.ingredients.filter((i) => i.name !== name) }, `Ingredient removed: ${name}`);
-    toast('info', 'Ingredient removed', name);
   };
 
   return (
@@ -287,7 +274,7 @@ export function BusinessTwin() {
               ['Confirmed facts', String(Object.values(profile.facts).filter((f) => f.confirmed).length)],
               ['Document extracts', String(documents.length)],
               ['Committed versions', String(versions.length)],
-              ['Unresolved', String(profile.ingredients.filter((i) => i.classification === 'unresolved').length)],
+              ['Unresolved', String(decision.unresolved.length)],
             ].map(([label, value]) => (
               <div key={label}>
                 <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">{label}</p>
@@ -319,7 +306,7 @@ export function BusinessTwin() {
                   onError={() => setShardsFailed(true)}
                 />
               ) : (
-                <TwinOrbit tone={decision.status} compact />
+                <TwinOrbit tone={decision.status === 'determined' ? 'determined' : 'needs_clarification'} compact />
               )}
             </Suspense>
           </div>
@@ -356,7 +343,7 @@ export function BusinessTwin() {
               <KV label="Legal name" value={profile.legalName} />
               <KV label="Entity type" value={profile.entityType} />
               <KV label="Registration information" value={profile.registrationNumber} />
-              <KV label="State of operation" value={profile.operatingStates.join(', ') || profile.state} />
+              <KV label="State of operation" value={formatState(profile)} />
               <div className="sm:col-span-2">
                 <KV label="Registered premises address" value={profile.address} />
               </div>
@@ -372,9 +359,9 @@ export function BusinessTwin() {
             <div className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-4 sm:p-5">
               {[
                 ['Annual turnover', formatCrore(profile.turnoverCrore)],
-                ['Manufacturing capacity', `${profile.capacityKgPerDay} kg/day`],
+                ['Reported workers', profile.reportedWorkers !== null ? String(profile.reportedWorkers) : '—'],
                 ['Operating premises', String(profile.premisesCount)],
-                ['Operating states', profile.operatingStates.join(', ') || profile.state],
+                ['Jurisdiction', formatState(profile)],
               ].map(([label, value]) => (
                 <div key={label}>
                   <p className="text-2xs font-medium uppercase tracking-[0.08em] text-muted">{label}</p>
@@ -392,65 +379,20 @@ export function BusinessTwin() {
             </div>
           </Panel>
 
-          {/* C. Product intelligence */}
+          {/* C. Workforce & clarification facts */}
           <Panel>
-            <PanelHeader
-              title="Product intelligence"
-              subtitle="Products, food categories and ingredient classification"
-              actions={
-                <Button size="sm" variant="secondary" onClick={() => { setIngOpen(true); setIngError(''); }}>
-                  <Plus size={13} /> Add ingredient
-                </Button>
-              }
-            />
+            <PanelHeader title="Workforce & clarification facts" subtitle="Employee count and shop characteristics that drive the pathway" />
             <div className="space-y-4 p-4 sm:p-5">
               <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <KV label="Products" value={profile.products.join('; ')} />
-                <KV label="Food category" value={profile.productCategory} />
-                <KV label="Product classification" value={profile.productClassification} />
-                <div>
-                  <dt className="text-2xs font-medium uppercase tracking-[0.08em] text-muted">Classification verification</dt>
-                  <dd className="mt-1.5 flex flex-wrap items-center gap-2">
-                    <StatusBadge status={profile.classificationConfirmed ? 'confirmed' : 'unresolved'} label={profile.classificationConfirmed ? 'Confirmed by owner' : 'Unresolved — clarification needed'} />
-                    <span className="text-[11px] text-muted">{profile.ingredients.length} ingredients</span>
-                  </dd>
-                </div>
+                <KV label="Reported workers" value={profile.reportedWorkers !== null ? String(profile.reportedWorkers) : '—'} />
+                <KV label="Verified legal employee count" value={profile.verifiedLegalEmployeeCount !== null ? String(profile.verifiedLegalEmployeeCount) : 'Not clarified'} />
+                <KV label="Employee count status" value={profile.employeeCountStatus} />
+                <KV label="Workforce includes owner" value={profile.workforceIncludesOwner === null ? '—' : profile.workforceIncludesOwner ? 'Yes' : 'No'} />
+                <KV label="Has trainees or contractors" value={profile.hasTraineesOrContractors === null ? '—' : profile.hasTraineesOrContractors ? 'Yes' : 'No'} />
+                <KV label="Manufacturing workshop" value={profile.isManufacturingWorkshop === null ? '—' : profile.isManufacturingWorkshop ? 'Yes' : 'No'} />
+                <KV label="Commencement date" value={profile.commencementDate ?? '—'} />
+                <KV label="Investment (crore)" value={formatCrore(profile.investmentCrore)} />
               </dl>
-              <div className="overflow-x-auto rounded-lg border border-line">
-                <table className="w-full min-w-[460px] text-left text-xs">
-                  <thead className="bg-ink/[0.02] text-[10px] uppercase tracking-[0.08em] text-muted">
-                    <tr>
-                      <th className="px-3 py-2 font-medium">Ingredient</th>
-                      <th className="px-3 py-2 font-medium">Classification</th>
-                      <th className="px-3 py-2 font-medium">Note</th>
-                      <th className="px-3 py-2 text-right font-medium">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {profile.ingredients.map((ing) => (
-                      <tr key={ing.name} className="hover-row">
-                        <td className="px-3 py-2 font-medium text-ink">{ing.name}</td>
-                        <td className="px-3 py-2">
-                          <Badge tone={ing.classification === 'standardised' ? 'ok' : ing.classification === 'unresolved' ? 'warn' : 'danger'}>
-                            {ing.classification.replace('_', ' ')}
-                          </Badge>
-                        </td>
-                        <td className="px-3 py-2 text-ink2">{ing.note ?? '—'}</td>
-                        <td className="px-3 py-2 text-right">
-                          <button
-                            type="button"
-                            onClick={() => removeIngredient(ing.name)}
-                            aria-label={`Remove ${ing.name}`}
-                            className="inline-grid h-7 w-7 place-items-center rounded-md text-muted transition-colors hover:bg-danger/10 hover:text-danger"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
             </div>
           </Panel>
 
@@ -459,16 +401,16 @@ export function BusinessTwin() {
             <PanelHeader title="Regulatory conditions" subtitle="Conditions that change the applicable pathway and requirements" icon={<BadgeCheck size={15} />} />
             <div className="grid grid-cols-2 gap-px overflow-hidden rounded-b-card bg-line sm:grid-cols-3">
               {[
-                ['Importing', profile.importing],
-                ['Exporting', profile.exporting],
-                ['Proprietary food', profile.proprietaryFood],
-                ['Non-specified ingredients', profile.nonSpecifiedIngredients],
-                ['Product approval on record', profile.hasProductApproval],
-                ['Grain / cereal / pulse milling', profile.milling],
+                ['Premises ownership', profile.premisesOwnership],
+                ['Premises count', String(profile.premisesCount)],
+                ['Premises proof available', profile.premisesProofAvailable ? 'Yes' : 'No'],
+                ['GST registered', profile.gstRegistered === null ? '—' : profile.gstRegistered ? 'Yes' : 'No'],
+                ['Udyam registered', profile.udyamRegistered === null ? '—' : profile.udyamRegistered ? 'Yes' : 'No'],
+                ['Interstate operations', profile.interstateOperations === null ? '—' : profile.interstateOperations ? 'Yes' : 'No'],
               ].map(([label, value]) => (
                 <div key={String(label)} className="bg-surface px-4 py-3.5 sm:px-5">
                   <p className="text-xs text-muted">{label}</p>
-                  <p className={cn('mt-1 text-[13px] font-medium', value ? 'text-warn' : 'text-ink')}>{value ? 'Yes' : 'No'}</p>
+                  <p className="mt-1 text-[13px] font-medium text-ink">{value}</p>
                 </div>
               ))}
             </div>
@@ -605,7 +547,7 @@ export function BusinessTwin() {
             <div>
               <label htmlFor="tw-entity" className="label">Entity type</label>
               <select id="tw-entity" className="input" value={draft.entityType} onChange={(e) => setDraft({ ...draft, entityType: e.target.value })}>
-                {['Private Limited Company', 'Public Limited Company', 'Limited Liability Partnership', 'Partnership Firm', 'Proprietorship'].map((t) => (
+                {['Proprietorship', 'Partnership Firm', 'Private Limited Company', 'Public Limited Company', 'Limited Liability Partnership'].map((t) => (
                   <option key={t} value={t}>{t}</option>
                 ))}
               </select>
@@ -619,43 +561,66 @@ export function BusinessTwin() {
               <input id="tw-state" className="input" value={draft.state} onChange={(e) => setDraft({ ...draft, state: e.target.value })} />
             </div>
             <div>
-              <label htmlFor="tw-states" className="label">Operating states (comma separated)</label>
-              <input id="tw-states" className="input" value={draft.operatingStates} onChange={(e) => setDraft({ ...draft, operatingStates: e.target.value })} />
+              <label htmlFor="tw-district" className="label">District</label>
+              <input id="tw-district" className="input" value={draft.district} onChange={(e) => setDraft({ ...draft, district: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="tw-municipality" className="label">Municipality</label>
+              <input id="tw-municipality" className="input" value={draft.municipality} onChange={(e) => setDraft({ ...draft, municipality: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="tw-ownership" className="label">Premises ownership</label>
+              <select id="tw-ownership" className="input" value={draft.premisesOwnership} onChange={(e) => setDraft({ ...draft, premisesOwnership: e.target.value })}>
+                {['RENTED', 'OWNED', 'LEASED', 'SHARED', 'UNKNOWN'].map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
             </div>
             <div>
               <label htmlFor="tw-turnover" className="label">Annual turnover (₹ crore)</label>
               <input id="tw-turnover" className="input num" type="number" step="0.01" min="0.01" value={draft.turnoverCrore} onChange={(e) => setDraft({ ...draft, turnoverCrore: e.target.value })} />
-              <p className="mt-1 text-[11px] text-muted">Current bank: {formatCrore(profile.turnoverCrore)} → {formatCrore(Number(draft.turnoverCrore) || 0)}</p>
-            </div>
-            <div>
-              <label htmlFor="tw-capacity" className="label">Production capacity (kg/day)</label>
-              <input id="tw-capacity" className="input num" type="number" step="10" min="1" value={draft.capacityKgPerDay} onChange={(e) => setDraft({ ...draft, capacityKgPerDay: e.target.value })} />
             </div>
             <div>
               <label htmlFor="tw-premises" className="label">Number of premises</label>
               <input id="tw-premises" className="input num" type="number" min="1" max="50" value={draft.premisesCount} onChange={(e) => setDraft({ ...draft, premisesCount: e.target.value })} />
             </div>
             <div>
-              <label htmlFor="tw-category" className="label">Product classification</label>
-              <input id="tw-category" className="input" value={draft.productCategory} onChange={(e) => setDraft({ ...draft, productCategory: e.target.value })} />
+              <label htmlFor="tw-reported" className="label">Reported workers</label>
+              <input id="tw-reported" className="input num" type="number" min="0" value={draft.reportedWorkers} onChange={(e) => setDraft({ ...draft, reportedWorkers: e.target.value })} />
             </div>
-            <div className="sm:col-span-2">
-              <label htmlFor="tw-products" className="label">Products (semicolon separated)</label>
-              <input id="tw-products" className="input" value={draft.products} onChange={(e) => setDraft({ ...draft, products: e.target.value })} />
+            <div>
+              <label htmlFor="tw-verified" className="label">Verified legal employee count</label>
+              <input id="tw-verified" className="input num" type="number" min="0" value={draft.verifiedLegalEmployeeCount} onChange={(e) => setDraft({ ...draft, verifiedLegalEmployeeCount: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="tw-status" className="label">Employee count status</label>
+              <select id="tw-status" className="input" value={draft.employeeCountStatus} onChange={(e) => setDraft({ ...draft, employeeCountStatus: e.target.value })}>
+                {['NEEDS_CLARIFICATION', 'CONFIRMED'].map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="tw-commencement" className="label">Commencement date</label>
+              <input id="tw-commencement" className="input" value={draft.commencementDate} onChange={(e) => setDraft({ ...draft, commencementDate: e.target.value })} />
+            </div>
+            <div>
+              <label htmlFor="tw-investment" className="label">Investment (crore)</label>
+              <input id="tw-investment" className="input num" type="number" step="0.01" min="0" value={draft.investmentCrore} onChange={(e) => setDraft({ ...draft, investmentCrore: e.target.value })} />
             </div>
           </div>
 
           <fieldset className="rounded-lg border border-line p-3.5">
-            <legend className="px-1.5 text-xs font-medium text-ink2">Regulatory conditions</legend>
+            <legend className="px-1.5 text-xs font-medium text-ink2">Workforce & premises flags</legend>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {([
-                ['importing', 'Importing food into India'],
-                ['exporting', 'Exporting food'],
-                ['proprietaryFood', 'Proprietary food product'],
-                ['nonSpecifiedIngredients', 'Contains non-specified ingredient'],
-                ['hasProductApproval', 'Separate product approval on record'],
-                ['milling', 'Grain / cereal / pulse milling'],
-                ['classificationConfirmed', 'Product classification confirmed by owner'],
+                ['workforceIncludesOwner', 'Workforce includes owner'],
+                ['hasTraineesOrContractors', 'Has trainees or contractors'],
+                ['isManufacturingWorkshop', 'Manufacturing workshop'],
+                ['gstRegistered', 'GST registered'],
+                ['udyamRegistered', 'Udyam registered'],
+                ['premisesProofAvailable', 'Premises proof available'],
+                ['interstateOperations', 'Interstate operations'],
               ] as const).map(([key, label]) => (
                 <label key={key} className="flex cursor-pointer items-center gap-2.5 text-xs text-ink2">
                   <input
@@ -703,38 +668,6 @@ export function BusinessTwin() {
         </div>
       </Modal>
 
-      {/* Add ingredient modal */}
-      <Modal
-        open={ingOpen}
-        onClose={() => setIngOpen(false)}
-        title="Add ingredient"
-        description="Unresolved or non-specified classifications change the pathway. The rules engine will re-evaluate immediately."
-        size="sm"
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setIngOpen(false)}>Cancel</Button>
-            <Button variant="primary" onClick={addIngredient}><Plus size={14} /> Add ingredient</Button>
-          </>
-        }
-      >
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="ing-name" className="label">Ingredient name</label>
-            <input id="ing-name" className="input" value={ingName} onChange={(e) => { setIngName(e.target.value); setIngError(''); }} placeholder="e.g. Moringa leaf protein isolate" maxLength={80} />
-            {ingError && <p className="mt-1.5 text-xs text-danger">{ingError}</p>}
-          </div>
-          <div>
-            <label htmlFor="ing-class" className="label">Classification</label>
-            <select id="ing-class" className="input" value={ingClass} onChange={(e) => setIngClass(e.target.value as IngredientClass)}>
-              <option value="standardised">Standardised — listed in food products standards</option>
-              <option value="non_specified">Non-specified — requires product approval</option>
-              <option value="unresolved">Unresolved — needs clarification</option>
-              <option value="proprietary">Proprietary formulation</option>
-            </select>
-          </div>
-          {profile.ingredients.length === 0 && <EmptyState title="No ingredients yet" description="Add the first ingredient." />}
-        </div>
-      </Modal>
     </>
   );
 }

@@ -24,10 +24,11 @@ import {
   detectLanguage,
   extractFacts,
   getSpeechRecognition,
+  nextQuestion,
   type ExtractedCandidate,
   type SpeechRecognitionLike,
 } from '@/services/voice/extraction';
-import { evaluateRegulatory, formatCrore, PATHWAY_LABEL } from '@/services/regulatory/engine';
+import { evaluateRegulatory, formatCrore, formatState, PATHWAY_LABEL } from '@/services/regulatory/engine';
 import type { BusinessProfile, ChatMessage } from '@/types';
 import { cn, fmtDate } from '@/utils';
 
@@ -122,8 +123,8 @@ function Waveform({ active, analyser, tone }: { active: boolean; analyser: Analy
 function SpeakerAvatar({ role }: { role: ChatMessage['role'] }) {
   if (role === 'owner') {
     return (
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold/25 bg-gold/10 text-[10px] font-semibold text-gold">
-        RK
+      <span         className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-gold/25 bg-gold/10 text-[10px] font-semibold text-gold">
+        LA
       </span>
     );
   }
@@ -269,6 +270,14 @@ export function Consultation() {
       });
       setActiveMsgId(ownerMsgId);
       logAudit('VOICE_TRANSCRIBED', `${isDemo ? 'Demo transcription' : 'Browser speech input'} · ${lang} · ${found.length} fact candidate(s)`, 'Voice consultation');
+      const moneyCandidate = found.find((c) => c.field === 'turnoverCrore');
+      if (moneyCandidate) {
+        addMessage({
+          role: 'niyamsetu',
+          text: `I heard ${formatCrore(Number(moneyCandidate.value))} annual turnover. Is that correct? I will not use the number as a confirmed fact until you confirm it.`,
+          language: 'en-IN',
+        });
+      }
       const t2 = window.setTimeout(() => {
         if (found.length > 0) {
           setVoiceState('awaiting_confirmation');
@@ -276,7 +285,7 @@ export function Consultation() {
           setVoiceState('idle');
           addMessage({
             role: 'niyamsetu',
-            text: 'I could not find a business fact that needs saving in that statement. You can tell me your turnover, location, product or production capacity — or type it in the fallback box.',
+            text: 'I could not find a business fact to extract from that statement. You can tell me your turnover, whether the premises is rented, how many people work there, or your state and district — or type it in the fallback box.',
             language: lang,
           });
         }
@@ -519,15 +528,18 @@ export function Consultation() {
     const confirmedLabels = pendingCandidates
       .filter((c, i) => c.status === 'confirmed' || (c.status === 'pending' && acceptAllRemaining))
       .map((c) => c.label);
-    const declared = mergedProfile.turnoverCrore;
+    const followUp = nextQuestion(mergedProfile);
     const reply =
       `Thank you — I saved the confirmed facts${confirmedLabels.length ? `: ${confirmedLabels.join(', ')}` : ''}. ` +
-      `I re-ran the deterministic ruleset against the business twin: the candidate pathway is ${PATHWAY_LABEL[nextDecision.pathway]} (${nextDecision.form}) at ${formatCrore(declared)} turnover, with status “${nextDecision.status.replace('_', ' ')}”. ` +
-      (nextDecision.unresolved.length
-        ? `One condition is still unresolved: ${nextDecision.unresolved[0]}`
-        : nextDecision.missingDocs.length
-          ? `Next, please upload ${nextDecision.missingDocs[0]}.`
-          : 'Next, review the document checklist in the Readiness Workspace.');
+      `I re-ran the deterministic ruleset against the business twin: the candidate pathway is ${PATHWAY_LABEL[nextDecision.pathway]} (${nextDecision.form}) with status “${nextDecision.businessStatus}” at ${formatCrore(mergedProfile.turnoverCrore)} turnover. ` +
+      (nextDecision.status === 'determined'
+        ? nextDecision.readiness === 'NEEDS_DOCUMENT_VERIFICATION'
+          ? 'Next, review the document checklist and upload any missing supporting record. '
+          : 'Next, prepare the mock intimation or download the readiness decision pack. '
+        : nextDecision.unresolved.length
+          ? `One condition is still open: ${nextDecision.unresolved[0]} `
+          : '') +
+      `Next question: ${followUp}`;
     const t = window.setTimeout(() => {
       const replyId = addMessage({ role: 'niyamsetu', text: reply, language: 'en-IN' });
       setVoiceState('idle');
@@ -558,11 +570,11 @@ export function Consultation() {
 
   const suggestedQuestion = useMemo(() => {
     const latest = evaluateRegulatory(profile, documents, caseId);
-    if (!profile.classificationConfirmed) return 'Does the new ingredient have separate product approval, or is it listed in the Food Products Standards?';
-    if (latest.unmet.length) return 'Has the Authority granted separate product approval for the food containing the non-specified ingredient?';
+    if (profile.isManufacturingWorkshop === null && profile.state) return 'Is this a standalone tailoring shop, or a manufacturing workshop?';
+    if (latest.pendingQuestions.length) return latest.pendingQuestions[0];
     if (latest.missingDocs.length) return `Do you have the ${latest.missingDocs[0]} available to upload?`;
-    if (profile.premisesCount > 1) return 'Can you share the address of each additional premises?';
-    return 'Do you import any ingredients, or export any finished product?';
+    if (latest.unmet.length) return 'Can you supply an alternative proof of lawful possession of the premises?';
+    return 'Do you have any other supporting record for the establishment? Review the checklist in Readiness.';
   }, [profile, documents, caseId]);
 
   return (
@@ -593,7 +605,7 @@ export function Consultation() {
       <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-line bg-ink/[0.02] px-4 py-3">
         <CircleAlert size={15} className="mt-0.5 shrink-0 text-warn" />
         <p className="text-xs leading-relaxed text-ink2">
-          <span className="font-medium text-ink">Speech provider not connected.</span> Live speech recognition uses only the browser engine when available. Otherwise recordings use the clearly labelled demo transcription workflow. BHASHINI / external speech credentials are not configured in this demo.
+          <span className="font-medium text-ink">Speech provider not connected.</span> Live speech recognition uses only the browser engine when available. Otherwise recordings use the clearly labelled demo transcription workflow. Whisper is the first candidate speech-to-text provider behind the provider abstraction; credentials are not configured in this demo, and Whisper is not claimed to handle Indian-language code-mixing perfectly. Manual typing is always available.
         </p>
       </div>
 
@@ -959,9 +971,9 @@ export function Consultation() {
                 <p className="eyebrow mb-2">Current twin context</p>
                 <dl className="space-y-1.5 text-[11px]">
                   <div className="flex justify-between gap-2"><dt className="text-muted">Turnover</dt><dd className="font-medium text-ink num">{formatCrore(profile.turnoverCrore)}</dd></div>
-                  <div className="flex justify-between gap-2"><dt className="text-muted">State</dt><dd className="font-medium text-ink">{profile.state}</dd></div>
-                  <div className="flex justify-between gap-2"><dt className="text-muted">Products</dt><dd className="max-w-[62%] text-right font-medium text-ink">{profile.products[0]}</dd></div>
-                  <div className="flex justify-between gap-2"><dt className="text-muted">Classification</dt><dd className="max-w-[62%] text-right font-medium text-ink">{profile.classificationConfirmed ? 'Confirmed' : 'Unresolved'}</dd></div>
+                  <div className="flex justify-between gap-2"><dt className="text-muted">State</dt><dd className="font-medium text-ink">{formatState(profile)}</dd></div>
+                  <div className="flex justify-between gap-2"><dt className="text-muted">Activity</dt><dd className="max-w-[62%] text-right font-medium text-ink">{profile.activity}</dd></div>
+                  <div className="flex justify-between gap-2"><dt className="text-muted">Employee count</dt><dd className="max-w-[62%] text-right font-medium text-ink">{profile.reportedWorkers ?? '—'} reported · {profile.employeeCountStatus === 'CONFIRMED' ? `${profile.verifiedLegalEmployeeCount} verified` : 'not clarified'}</dd></div>
                 </dl>
               </div>
             </div>

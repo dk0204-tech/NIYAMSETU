@@ -61,7 +61,7 @@ export function CommandPalette() {
         id: 'act-reset',
         group: 'Actions',
         label: 'Reset demo data',
-        hint: 'Restore the seeded Annapurna Foods baseline',
+        hint: 'Restore the seeded Lakshmi Tailoring Shop baseline',
         icon: <RotateCcw size={15} />,
         run: () => {
           resetDemo();

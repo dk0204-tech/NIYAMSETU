@@ -1,6 +1,13 @@
-export type Pathway = 'registration' | 'state' | 'central' | 'undetermined';
+export type Pathway = 'shops_establishments' | 'not_determined' | 'outside_rule_pack';
 
-export type FactProvenance = 'owner_confirmed' | 'document_extracted' | 'inferred' | 'system';
+export type FactProvenance =
+  | 'USER_CONFIRMED'
+  | 'DOCUMENT_EXTRACTED'
+  | 'AI_INFERRED'
+  | 'SYSTEM_CALCULATED'
+  | 'UNKNOWN'
+  | 'CONFLICTED';
+
 export type VerificationStatus = 'verified' | 'unverified' | 'conflict' | 'pending';
 
 export interface FactMeta {
@@ -11,48 +18,54 @@ export interface FactMeta {
   updatedAt: string;
 }
 
-export type IngredientClass = 'standardised' | 'non_specified' | 'proprietary' | 'unresolved';
+export type EmployeeCountStatus = 'UNKNOWN' | 'NEEDS_CLARIFICATION' | 'CONFIRMED';
+export type PremisesOwnership = 'RENTED' | 'OWNED' | 'UNKNOWN';
 
-export interface Ingredient {
-  name: string;
-  classification: IngredientClass;
-  note?: string;
-}
-
+/** Structured, versioned business profile (the Digital Business Twin). */
 export interface BusinessProfile {
+  businessId: string;
   legalName: string;
-  entityType: string;
-  registrationNumber: string;
-  state: string;
-  address: string;
+  entityType: string | null;
+  registrationNumber: string | null;
   activity: string;
-  products: string[];
-  productCategory: string;
-  productClassification: string;
-  classificationConfirmed: boolean;
-  ingredients: Ingredient[];
-  turnoverCrore: number;
-  capacityKgPerDay: number;
+  businessActivity: string;
+  businessClassification: string;
+  services: string[];
+  annualTurnoverValue: number | null;
+  turnoverCrore: number | null;
+  premisesOwnership: PremisesOwnership;
   premisesCount: number;
+  premisesCountConfirmed: boolean;
+  state: string | null;
+  district: string | null;
+  municipality: string | null;
+  address: string | null;
   operatingStates: string[];
-  importing: boolean;
-  exporting: boolean;
-  proprietaryFood: boolean;
-  nonSpecifiedIngredients: boolean;
-  hasProductApproval: boolean;
-  milling: boolean;
+  interstateOperations: boolean | null;
+  reportedWorkers: number | null;
+  verifiedLegalEmployeeCount: number | null;
+  employeeCountStatus: EmployeeCountStatus;
+  workforceIncludesOwner: boolean | null;
+  hasTraineesOrContractors: boolean | null;
+  commencementDate: string | null;
+  isManufacturingWorkshop: boolean | null;
+  investmentCrore: number | null;
+  gstRegistered: boolean | null;
+  udyamRegistered: boolean | null;
+  premisesProofAvailable: boolean;
+  profileVersion: number;
   facts: Record<string, FactMeta>;
 }
 
 export type DocCategory =
   | 'identity'
   | 'premises'
-  | 'product_list'
-  | 'layout_plan'
-  | 'machinery'
-  | 'water_test'
+  | 'employee_list'
+  | 'nameboard'
+  | 'photo'
+  | 'business_details'
   | 'gst'
-  | 'product_approval'
+  | 'udyam'
   | 'form'
   | 'other';
 
@@ -89,7 +102,7 @@ export interface DocumentItem {
 }
 
 export type RequirementApplicability = 'applicable' | 'conditional' | 'not_applicable';
-export type RequirementStatus = 'met' | 'missing' | 'unmet' | 'unresolved' | 'pending' | 'not_applicable';
+export type RequirementStatus = 'met' | 'missing' | 'unmet' | 'unresolved' | 'pending' | 'not_applicable' | 'verified';
 
 export interface Requirement {
   id: string;
@@ -127,7 +140,7 @@ export interface Evidence {
   clause: string;
   page: string;
   extract: string;
-  status: 'active' | 'superseded';
+  status: 'active' | 'superseded' | 'under_review';
 }
 
 export interface TraceStep {
@@ -139,18 +152,57 @@ export interface TraceStep {
   status: 'complete' | 'active' | 'blocked' | 'unresolved';
 }
 
-export type DecisionStatus = 'determined' | 'conditional' | 'needs_clarification';
+export type DecisionStatus =
+  | 'information_collection'
+  | 'needs_confirmation'
+  | 'ready_for_evaluation'
+  | 'determined'
+  | 'blocked'
+  | 'unresolved'
+  | 'human_review_required';
+
+export type BusinessStatus =
+  | 'INFORMATION_COLLECTION'
+  | 'NEEDS_CONFIRMATION'
+  | 'READY_FOR_EVALUATION'
+  | 'DETERMINED'
+  | 'BLOCKED'
+  | 'UNRESOLVED'
+  | 'HUMAN_REVIEW_REQUIRED';
+
+export type ReadinessStatus = 'NEEDS_INFORMATION' | 'NEEDS_DOCUMENT_VERIFICATION' | 'NEEDS_CLARIFICATION' | 'READY_FOR_DRAFT' | 'BLOCKED';
 
 export interface Decision {
   decisionId: string;
   caseId: string;
   evaluatedAt: string;
   rulesetVersion: string;
+  journey: 'TELANGANA_SHOPS_ESTABLISHMENTS';
+  jurisdiction: 'TELANGANA' | 'NOT_ESTABLISHED' | 'MULTI_STATE_UNSUPPORTED' | 'OTHER_STATE_UNSUPPORTED';
   pathway: Pathway;
   pathwayLabel: string;
-  form: 'Form A' | 'Form B' | 'Not determined';
+  form: string;
   status: DecisionStatus;
+  businessStatus: BusinessStatus;
   summary: string;
+  employeeCount: number | null;
+  employeeCountStatus: 'UNKNOWN' | 'NEEDS_CLARIFICATION' | 'CONFIRMED';
+  applicableFramework: string | null;
+  partialExemption: boolean | null;
+  exemptionSource: string | null;
+  retainedRegistrationProvisions: string[];
+  retainedSections: string[];
+  registrationProcess: string | null;
+  processSource: string | null;
+  renewalStatus: 'UNRESOLVED_VERIFY_CURRENT_POSITION';
+  municipalTradeLicence: 'UNRESOLVED' | 'CONDITIONAL_NEEDS_LOCAL_VERIFICATION';
+  gstTurnoverCheck: 'BELOW_GENERAL_THRESHOLD' | 'ABOVE_GENERAL_THRESHOLD_NEEDS_EVALUATION' | 'TURNOVER_UNKNOWN';
+  gstFinalDetermination: 'NOT_COMPLETED';
+  udyamCheck: 'INVESTMENT_UNKNOWN' | 'MICRO' | 'SMALL' | 'MEDIUM' | 'NOT_DETERMINED';
+  readiness: ReadinessStatus;
+  pendingQuestions: string[];
+  officialSubmission: false;
+  approvalGranted: false;
   rules: RuleEvaluation[];
   requirements: Requirement[];
   missingDocs: string[];
@@ -244,7 +296,7 @@ export interface NotificationItem {
   tone?: 'info' | 'warn' | 'ok';
 }
 
-export type ScenarioId = 's1' | 's2' | 's3' | 's4' | 's5' | 'b1' | 'b2';
+export type ScenarioId = 's1' | 's2' | 's3' | 's4' | 's5' | 's6' | 'b1' | 'b2';
 
 export interface ScenarioDefinition {
   id: ScenarioId;

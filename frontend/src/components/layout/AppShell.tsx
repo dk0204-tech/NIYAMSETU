@@ -45,7 +45,7 @@ export function AppShell() {
         <footer className="border-t border-line px-4 py-5 sm:px-7 lg:px-10">
           <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3">
             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">NiyamSetu X — Understand. Determine. Prepare. Protect.</span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Demonstration only · Fictional data · Not an official FSSAI service</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">Demonstration only · Fictional data · Not an official government service</span>
           </div>
         </footer>
       </div>

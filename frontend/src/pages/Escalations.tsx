@@ -69,8 +69,8 @@ export function Escalations() {
 
   const evidenceForSelected = useMemo<Evidence[]>(() => {
     if (!selected) return decision.evidence;
-    const rule = decision.rules.find((r) => r.ruleId === selected.ruleId) ?? decision.rules.find((r) => r.ruleId === 'R-FSSAI-020');
-    const source = sources.find((s) => s.id === (rule?.sourceId ?? 'src-licensing'));
+    const rule = decision.rules.find((r) => r.ruleId === selected.ruleId) ?? decision.rules.find((r) => r.ruleId === 'R-TGSE-014');
+    const source = sources.find((s) => s.id === (rule?.sourceId ?? 'src-tg-se-act-1988'));
     const clause = source?.clauses.find((c) => rule?.clause.includes(c.id)) ?? source?.clauses[0];
     const ev: Evidence[] = clause && source
       ? [
@@ -301,8 +301,8 @@ export function Escalations() {
                       ['Entity type', profile.entityType],
                       ['Premises address', profile.address],
                       ['Turnover', formatCrore(profile.turnoverCrore)],
-                      ['Classification', profile.productCategory],
-                      ['Classification confirmed', profile.classificationConfirmed ? 'Yes' : 'No'],
+                      ['Employee count', `${profile.reportedWorkers ?? '—'} reported · ${profile.employeeCountStatus}`],
+                      ['Pathway', decision.pathway],
                     ].map(([k, v]) => (
                       <div key={k} className="flex items-start justify-between gap-4 py-2.5">
                         <dt className="shrink-0 text-xs text-muted">{k}</dt>

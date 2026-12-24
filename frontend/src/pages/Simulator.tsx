@@ -16,17 +16,18 @@ import { toast } from '@/components/shared/Toast';
 import { PathwayAtlas } from '@/components/shared/PathwayAtlas';
 import { useAppStore } from '@/stores/useAppStore';
 import { useDecision } from '@/hooks/useDecision';
-import { evaluateRegulatory, formatCrore, PATHWAY_LABEL } from '@/services/regulatory/engine';
-import type { BusinessProfile, Ingredient, Pathway } from '@/types';
+import { evaluateRegulatory, formatCrore, formatState, PATHWAY_LABEL } from '@/services/regulatory/engine';
+import type { BusinessProfile } from '@/types';
 import { cn, humanize } from '@/utils';
 
 type ClassificationChoice = 'general' | 'proprietary' | 'nonspecified' | 'unresolved' | 'milling';
 
 function classificationOf(p: BusinessProfile): ClassificationChoice {
-  if (p.ingredients.some((i) => i.classification === 'unresolved') || !p.classificationConfirmed) return 'unresolved';
-  if (p.proprietaryFood) return 'proprietary';
-  if (p.nonSpecifiedIngredients || p.ingredients.some((i) => i.classification === 'non_specified')) return 'nonspecified';
-  if (p.milling) return 'milling';
+  // Classification is now determined by employee count and premises flags, not ingredients.
+  if (p.workforceIncludesOwner === null || p.hasTraineesOrContractors === null) return 'unresolved';
+  if (p.isManufacturingWorkshop) return 'milling';
+  if (p.gstRegistered) return 'proprietary';
+  if (p.employeeCountStatus !== 'CONFIRMED') return 'unresolved';
   return 'general';
 }
 
@@ -45,14 +46,14 @@ interface SimDraft {
 
 function toDraft(p: BusinessProfile): SimDraft {
   return {
-    turnover: String(p.turnoverCrore),
-    capacity: String(p.capacityKgPerDay),
+    turnover: String(p.turnoverCrore ?? 0),
+    capacity: '0',
     premises: String(p.premisesCount),
-    state: p.state,
+    state: p.state ?? '',
     classification: classificationOf(p),
-    hasProductApproval: p.hasProductApproval,
-    importing: p.importing,
-    exporting: p.exporting,
+    hasProductApproval: false,
+    importing: false,
+    exporting: false,
     extraIngredient: '',
     extraIngredientClass: 'none',
   };
@@ -95,75 +96,19 @@ export function Simulator() {
 
   const simulatedProfile = useMemo<BusinessProfile>(() => {
     const turnover = Number(draft.turnover);
-    const capacity = Number(draft.capacity);
     const premises = Number(draft.premises);
-    const t = Number.isFinite(turnover) && turnover > 0 ? turnover : profile.turnoverCrore;
-    const c = Number.isFinite(capacity) && capacity > 0 ? capacity : profile.capacityKgPerDay;
+    const t = Number.isFinite(turnover) && turnover > 0 ? turnover : (profile.turnoverCrore ?? 0);
     const pr = Number.isFinite(premises) && premises >= 1 ? Math.round(premises) : profile.premisesCount;
-
-    let ingredients: Ingredient[] = profile.ingredients.filter(
-      (i) => !['Non-specified ingredient (simulated)', 'Unresolved ingredient (simulated)', 'Proprietary formulation (simulated)', 'Grain / pulse input (simulated)'].includes(i.name),
-    );
-    let proprietaryFood = false;
-    let nonSpecifiedIngredients = false;
-    let classificationConfirmed = true;
-    let productCategory = 'General Manufacturing — Standardised Packaged Snacks';
-    let productClassification = 'Standardised food (savoury snacks, category 14.2.1)';
-    let milling = false;
-
-    if (draft.classification === 'proprietary') {
-      proprietaryFood = true;
-      productCategory = 'Proprietary food (simulated)';
-      productClassification = 'Proprietary food — Central Licence category';
-      ingredients = [...ingredients, { name: 'Proprietary formulation (simulated)', classification: 'proprietary' }];
-    } else if (draft.classification === 'nonspecified') {
-      nonSpecifiedIngredients = true;
-      productCategory = 'Non-specified food (simulated)';
-      productClassification = 'Product containing a non-specified ingredient';
-      ingredients = [...ingredients, { name: 'Non-specified ingredient (simulated)', classification: 'non_specified' }];
-    } else if (draft.classification === 'unresolved') {
-      classificationConfirmed = false;
-      productCategory = 'Unresolved — requires clarification';
-      productClassification = 'Unresolved — requires clarification';
-      ingredients = [...ingredients, { name: 'Unresolved ingredient (simulated)', classification: 'unresolved' }];
-    } else if (draft.classification === 'milling') {
-      milling = true;
-      productCategory = 'Grain / cereal / pulse milling (simulated)';
-      productClassification = 'Milling unit — minimum State Licence';
-      ingredients = [...ingredients, { name: 'Grain / pulse input (simulated)', classification: 'standardised' }];
-    }
-
-    if (draft.extraIngredient.trim() && draft.extraIngredientClass !== 'none') {
-      ingredients = [...ingredients, { name: `${draft.extraIngredient.trim()} (simulated)`, classification: draft.extraIngredientClass }];
-      if (draft.extraIngredientClass === 'unresolved') {
-        classificationConfirmed = false;
-        productCategory = 'Unresolved — requires clarification';
-        productClassification = 'Unresolved — requires clarification';
-      }
-      if (draft.extraIngredientClass === 'non_specified') nonSpecifiedIngredients = true;
-      if (draft.extraIngredientClass === 'proprietary') proprietaryFood = true;
-    }
 
     const states = draft.state === profile.state ? profile.operatingStates : [draft.state];
 
     return {
       ...profile,
       turnoverCrore: t,
-      capacityKgPerDay: Math.round(c),
       premisesCount: pr,
-      state: draft.state,
-      operatingStates: pr === 1 ? [draft.state] : Array.from(new Set([...states, ...profile.operatingStates])).slice(0, pr),
-      address: draft.state === profile.state ? profile.address : profile.address.replace(profile.state, draft.state),
-      classificationConfirmed,
-      productCategory,
-      productClassification,
-      proprietaryFood,
-      nonSpecifiedIngredients,
-      hasProductApproval: draft.hasProductApproval,
-      milling,
-      importing: draft.importing,
-      exporting: draft.exporting,
-      ingredients,
+      state: draft.state || profile.state,
+      operatingStates: pr === 1 ? [draft.state || (profile.state ?? '')] : Array.from(new Set([...states, ...profile.operatingStates])).slice(0, pr),
+      address: draft.state === profile.state ? profile.address : (profile.address ?? '').replace(profile.state ?? '', draft.state),
     };
   }, [draft, profile]);
 
@@ -187,9 +132,8 @@ export function Simulator() {
 
   const rows: { label: string; before: string; after: string; changed?: boolean }[] = [
     { label: 'Turnover', before: formatCrore(profile.turnoverCrore), after: formatCrore(simulatedProfile.turnoverCrore), changed: profile.turnoverCrore !== simulatedProfile.turnoverCrore },
-    { label: 'Capacity', before: `${profile.capacityKgPerDay} kg/day`, after: `${simulatedProfile.capacityKgPerDay} kg/day`, changed: profile.capacityKgPerDay !== simulatedProfile.capacityKgPerDay },
     { label: 'Premises', before: `${profile.premisesCount} · ${profile.operatingStates.join(', ')}`, after: `${simulatedProfile.premisesCount} · ${simulatedProfile.operatingStates.join(', ')}`, changed: profile.premisesCount !== simulatedProfile.premisesCount || profile.state !== simulatedProfile.state },
-    { label: 'Classification', before: profile.productClassification, after: simulatedProfile.productClassification, changed: profile.productClassification !== simulatedProfile.productClassification },
+    { label: 'Reported workers', before: profile.reportedWorkers !== null ? String(profile.reportedWorkers) : '—', after: simulatedProfile.reportedWorkers !== null ? String(simulatedProfile.reportedWorkers) : '—', changed: profile.reportedWorkers !== simulatedProfile.reportedWorkers },
     { label: 'Candidate pathway', before: `${PATHWAY_LABEL[current.pathway]} (${current.form})`, after: `${PATHWAY_LABEL[simulated.pathway]} (${simulated.form})`, changed: pathwayChanged },
     { label: 'Evaluation status', before: humanize(current.status), after: humanize(simulated.status), changed: current.status !== simulated.status },
     { label: 'Decision ID', before: current.decisionId, after: simulated.decisionId, changed: current.decisionId !== simulated.decisionId },
@@ -200,21 +144,13 @@ export function Simulator() {
     commitProfile(
       {
         turnoverCrore: simulatedProfile.turnoverCrore,
-        capacityKgPerDay: simulatedProfile.capacityKgPerDay,
         premisesCount: simulatedProfile.premisesCount,
         state: simulatedProfile.state,
         operatingStates: simulatedProfile.operatingStates,
         address: simulatedProfile.address,
-        classificationConfirmed: simulatedProfile.classificationConfirmed,
-        productCategory: simulatedProfile.productCategory,
-        productClassification: simulatedProfile.productClassification,
-        proprietaryFood: simulatedProfile.proprietaryFood,
-        nonSpecifiedIngredients: simulatedProfile.nonSpecifiedIngredients,
-        hasProductApproval: simulatedProfile.hasProductApproval,
-        milling: simulatedProfile.milling,
-        importing: simulatedProfile.importing,
-        exporting: simulatedProfile.exporting,
-        ingredients: simulatedProfile.ingredients,
+        employeeCountStatus: simulatedProfile.employeeCountStatus ?? profile.employeeCountStatus,
+        reportedWorkers: simulatedProfile.reportedWorkers ?? profile.reportedWorkers,
+        premisesOwnership: simulatedProfile.premisesOwnership ?? profile.premisesOwnership,
       },
       'Simulated changes committed to the business twin',
     );
@@ -279,14 +215,12 @@ export function Simulator() {
           <PanelHeader title="Current profile" subtitle={`Live twin v${useAppStore.getState().twinVersion}`} icon={<Beaker size={15} />} />
           <dl className="divide-y divide-line px-4 sm:px-5">
             {[
-              ['State', profile.state],
+              ['State', formatState(profile)],
               ['Turnover', formatCrore(profile.turnoverCrore)],
-              ['Capacity', `${profile.capacityKgPerDay} kg/day`],
+              ['Reported workers', profile.reportedWorkers !== null ? String(profile.reportedWorkers) : '—'],
               ['Premises', String(profile.premisesCount)],
-              ['Classification', profile.productClassification],
-              ['Import / Export', `${profile.importing ? 'Yes' : 'No'} / ${profile.exporting ? 'Yes' : 'No'}`],
-              ['Product approval', profile.hasProductApproval ? 'On record' : 'Not on record'],
-              ['Ingredients', `${profile.ingredients.length} listed`],
+              ['Employee count status', profile.employeeCountStatus],
+              ['Jurisdiction', formatState(profile)],
             ].map(([k, v]) => (
               <div key={k} className="py-2.5">
                 <dt className="text-[10px] font-medium uppercase tracking-[0.08em] text-muted">{k}</dt>

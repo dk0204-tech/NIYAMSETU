@@ -2,8 +2,8 @@ import { useMemo } from 'react';
 import { MorphField } from '@/components/shared/Cinematic';
 
 /**
- * PathwayAtlas — a cinematic morph between the FSSAI candidate pathways the
- * deterministic ruleset can select. The artwork is generated locally as SVG
+ * PathwayAtlas — a cinematic morph between the Telangana Shops and
+ * Establishments journey stages the deterministic ruleset can select. The artwork is generated locally as SVG
  * data URLs, so the band works offline and never makes a network request.
  */
 function buildCover({
@@ -53,42 +53,42 @@ const SLIDES = [
   {
     image: buildCover({
       index: '01',
-      kicker: 'BAND 01 / TURNOVER',
+      kicker: 'SECTION 3 / REGISTRATION',
       title: 'Registration',
-      sub: 'Up to ₹1.5 crore · Form A',
+      sub: 'Tailoring shop · Section 3 applies',
       accent: '#c8f065',
     }),
-    caption: 'Registration — turnover up to ₹1.5 crore',
+    caption: 'Registration — Section 3 applies to the tailoring establishment',
   },
   {
     image: buildCover({
       index: '02',
-      kicker: 'BAND 02 / TURNOVER',
-      title: 'State Licence',
-      sub: 'Above ₹1.5 to ₹50 crore · Form B',
+      kicker: 'G.O.Rt.No.383 / PARTIAL EXEMPTION',
+      title: 'Up to 10',
+      sub: 'Partial only · registration retained',
       accent: '#6fd6f7',
     }),
-    caption: 'State Licence — turnover above ₹1.5 to ₹50 crore',
+    caption: 'Partial exemption up to ten employees — registration provisions retained',
   },
   {
     image: buildCover({
       index: '03',
-      kicker: 'BAND 03 / TURNOVER',
-      title: 'Central Licence',
-      sub: 'Above ₹50 crore · Form B',
+      kicker: 'G.O.Ms.No.8 / PROCEDURE',
+      title: 'Intimation',
+      sub: 'Self-registration · instant online service',
       accent: '#e7b45a',
     }),
-    caption: 'Central Licence — turnover above ₹50 crore',
+    caption: 'Self-registration on intimation — issued instantly through the online service',
   },
   {
     image: buildCover({
       index: '04',
       kicker: 'SPECIAL PATHWAYS',
       title: 'Human review',
-      sub: 'Product approval · Clarification · Escalation',
+      sub: 'Conflict · Local check · Other state',
       accent: '#ff7061',
     }),
-    caption: 'Special pathways — product approval, clarification, escalation',
+    caption: 'Human review — conflicts, local trade licence check and other states',
   },
 ];
 

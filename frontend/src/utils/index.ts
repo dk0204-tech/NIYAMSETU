@@ -32,13 +32,13 @@ export type Tone = 'neutral' | 'accent' | 'ok' | 'warn' | 'danger' | 'gold';
 export function statusTone(status: string): Tone {
   switch (status) {
     case 'met':
+    case 'verified':
     case 'validated':
     case 'pass':
     case 'active':
     case 'triggered':
     case 'resolved':
     case 'confirmed':
-    case 'verified':
     case 'complete':
     case 'determined':
     case 'match':
@@ -49,25 +49,29 @@ export function statusTone(status: string): Tone {
     case 'fail':
     case 'needs_review':
     case 'needs_clarification':
+    case 'human_review_required':
     case 'conflict':
     case 'blocked':
     case 'rejected':
     case 'mismatch':
     case 'failed':
     case 'changes_requested':
+    case 'unresolved':
       return 'danger';
     case 'pending':
     case 'conditional':
     case 'processing':
     case 'review':
+    case 'ready_for_evaluation':
     case 'under_review':
-    case 'unresolved':
     case 'pending_review':
     case 'uploaded':
     case 'inferred':
     case 'unconfirmed':
     case 'unverified':
     case 'not_run':
+    case 'information_collection':
+    case 'needs_confirmation':
       return 'warn';
     case 'extracted':
     case 'compared':

@@ -10,6 +10,7 @@ import type {
   Escalation,
   EscalationStatus,
   NotificationItem,
+  PremisesOwnership,
   RegulatorySource,
   RuleRegistryEntry,
   ScenarioId,
@@ -18,6 +19,9 @@ import type {
 import {
   NOW,
   SCENARIOS,
+  makeBaselineDocuments,
+  makeBaselineProfile,
+  makeBaselineVersions,
   makeBaseActivity,
   makeBaseAudit,
   makeBaseDocuments,
@@ -86,18 +90,27 @@ interface AppState {
   logAudit: (action: string, detail: string, actor?: string) => void;
   addReport: (kind: string, title: string) => void;
   clearScenarioBadge: () => void;
+  addEscalationTo: (
+    base: ReturnType<typeof baseSlice>,
+    input: {
+      issueCategory: string;
+      ruleId: string;
+      scenario?: string;
+      conflict: string;
+      evidence: string[];
+      requestedClarification: string;
+    },
+  ) => Escalation;
 }
 
 function baseSlice() {
-  const profile = makeBaseProfile();
-  const documents = makeBaseDocuments();
   return {
     caseId: 'NSX-2026-00417',
-    businessId: 'BIZ-ANP-001',
-    profile,
+    businessId: 'LAKSHMI-001',
+    profile: makeBaseProfile(),
     twinVersion: 1,
     versions: makeBaseVersions(),
-    documents,
+    documents: makeBaseDocuments(),
     messages: makeBaseMessages(),
     escalations: makeBaseEscalations(),
     activity: makeBaseActivity(),
@@ -113,42 +126,97 @@ function baseSlice() {
   };
 }
 
+/** Confirmed Telangana baseline with supporting records (used by scenarios). */
+function baselineSlice(employeeCount = 3) {
+  const base = baseSlice();
+  base.profile = makeBaselineProfile(employeeCount);
+  base.twinVersion = 2;
+  base.versions = makeBaselineVersions(employeeCount);
+  base.documents = makeBaselineDocuments();
+  base.messages = [
+    ...makeBaseMessages(),
+    {
+      id: 'msg-6',
+      role: 'owner',
+      text: 'Sirf Telangana mein kaam karti hoon, Hyderabad mein. GHMC area. Teen logon mein main bhi hoon, koi trainee ya contractor nahi. Standalone tailoring shop hai, sirf ek dukaan, since 2021, only Telangana.',
+      at: '2026-12-24T09:28:00.000Z',
+      language: 'Hindi–English (code-mixed)',
+      demo: true,
+      factCandidates: [
+        { label: 'State', value: 'Telangana', field: 'state', status: 'confirmed' },
+        { label: 'District', value: 'Hyderabad', field: 'district', status: 'confirmed' },
+        { label: 'Town / municipality', value: 'Greater Hyderabad Municipal Corporation (GHMC)', field: 'municipality', status: 'confirmed' },
+        { label: 'Count includes owner', value: 'Yes', field: 'workforceIncludesOwner', status: 'confirmed' },
+        { label: 'Trainees or contractors', value: 'No', field: 'hasTraineesOrContractors', status: 'confirmed' },
+        { label: 'Manufacturing workshop', value: 'No', field: 'isManufacturingWorkshop', status: 'confirmed' },
+        { label: 'Establishments', value: '1', field: 'premisesCount', status: 'confirmed' },
+      ],
+    },
+    {
+      id: 'msg-7',
+      role: 'niyamsetu',
+      text: 'Thank you. I saved the confirmed facts. Supported records are on file. The candidate pathway is Shops & Establishments registration under Section 3; the current procedure is self-registration on intimation (G.O.Ms.No.8). The partial exemption limit, municipal check and document checklist stay visible with their evidence.',
+      at: '2026-12-24T09:29:00.000Z',
+      language: 'en-IN',
+    },
+  ];
+  base.activity = [
+    { id: 'act-b1', at: '2026-12-24T09:29:00.000Z', kind: 'system', title: 'Demo baseline — confirmed Telangana case', detail: 'Lakshmi’s interview is complete: Telangana (Hyderabad, GHMC), standalone tailoring shop, confirmed employee count, supporting records uploaded.' },
+    ...base.activity,
+  ];
+  base.notifications = [];
+  base.escalations = [];
+  return base;
+}
+
 let docSeq = 0;
 
 function extractionFor(category: DocCategory, profile: BusinessProfile) {
   switch (category) {
-    case 'layout_plan':
-      return [
-        { label: 'Unit address', value: profile.address, status: 'match' as const },
-        { label: 'Processing area', value: '1,600 sq ft (extracted)', status: 'match' as const },
-        { label: 'Flow', value: 'Raw material → frying → packing', status: 'match' as const },
-      ];
-    case 'machinery':
-      return [
-        { label: 'Rated capacity', value: `${profile.capacityKgPerDay} kg/day`, status: 'match' as const },
-        { label: 'Equipment', value: 'Fryer, mixer, pouch sealing line (extracted)', status: 'match' as const },
-      ];
     case 'premises':
-      return [{ label: 'Premises address', value: profile.address, status: 'match' as const }];
+      return [
+        { label: 'Premises address', value: profile.address ?? 'Address not yet confirmed', status: profile.address ? ('match' as const) : ('unconfirmed' as const) },
+        { label: 'Premises type', value: 'Rented shop premises (extracted demo)', status: 'match' as const },
+      ];
     case 'identity':
-      return [{ label: 'Name', value: 'Ravi Kumar Annapurna', status: 'match' as const }];
+      return [
+        { label: 'Name', value: 'Lakshmi Devi', status: 'match' as const },
+        { label: 'Document type', value: 'Aadhaar (masked demo copy)', status: 'match' as const },
+        { label: 'Address', value: profile.address ?? 'Address not yet confirmed', status: profile.address ? ('match' as const) : ('unconfirmed' as const) },
+      ];
+    case 'employee_list':
+      return [
+        { label: 'Reported employees', value: String(profile.reportedWorkers ?? 'Not stated'), status: 'match' as const },
+        {
+          label: 'Trainees / contractors',
+          value: profile.hasTraineesOrContractors ? 'Yes — legal treatment to be clarified' : 'None',
+          status: profile.hasTraineesOrContractors ? ('unconfirmed' as const) : ('match' as const),
+        },
+      ];
+    case 'nameboard':
+      return [{ label: 'Nameboard language', value: 'Telugu lettering (extracted demo)', status: 'unconfirmed' as const }];
+    case 'photo':
+      return [{ label: 'Photographs', value: '1 portrait found (extracted demo)', status: 'unconfirmed' as const }];
+    case 'business_details':
+      return [
+        { label: 'Business name', value: profile.legalName, status: 'match' as const },
+        { label: 'Activity', value: profile.activity, status: 'match' as const },
+      ];
     case 'gst':
-      return [
-        { label: 'Legal name', value: profile.legalName, status: 'match' as const },
-        { label: 'Registered address', value: profile.address, status: 'match' as const },
-      ];
-    case 'product_list':
-      return [
-        { label: 'Products', value: profile.products.join('; '), status: 'match' as const },
-        { label: 'Food category', value: profile.productCategory, status: 'match' as const },
-      ];
-    case 'water_test':
-      return [{ label: 'Result', value: 'Potable — within IS 10500 limits (extracted demo)', status: 'match' as const }];
-    case 'product_approval':
-      return [{ label: 'Product approval reference', value: 'Approval ref. not provided (demo)', status: 'unconfirmed' as const }];
+      return [{ label: 'Legal name', value: profile.legalName, status: 'match' as const }];
+    case 'udyam':
+      return [{ label: 'Enterprise name', value: profile.legalName, status: 'match' as const }];
     default:
       return [{ label: 'Extracted text', value: 'No structured fields detected in this demo document.', status: 'unconfirmed' as const }];
   }
+}
+
+function ts() {
+  return new Date().toISOString();
+}
+
+function factMeta(source: string, at: string, verified: 'verified' | 'unverified' | 'pending' = 'verified') {
+  return { source, provenance: 'USER_CONFIRMED' as const, confirmed: true, verified, updatedAt: at };
 }
 
 export const useAppStore = create<AppState>()(
@@ -160,362 +228,283 @@ export const useAppStore = create<AppState>()(
 
       startNewCase: (businessName, state) => {
         const base = baseSlice();
-        const at = new Date().toISOString();
+        const at = ts();
         const num = String(418 + Math.floor(Math.random() * 80));
         base.caseId = `NSX-2026-00${num}`;
         base.businessId = `BIZ-NEW-${num}`;
+        const knownState = state && state !== 'Not yet known' ? state : null;
         base.profile = {
-          ...base.profile,
+          ...makeBaseProfile(),
           legalName: businessName,
-          state,
-          address: `Demo Industrial Premises, ${state}.`,
-          operatingStates: [state],
-          products: ['Packaged Indian savoury snacks — namkeen'],
-        };
-        base.documents = [];
-        const clearedChecks = {
-          presence: 'pending' as const,
-          legibility: 'pending' as const,
-          completeness: 'pending' as const,
-          relevance: 'pending' as const,
-          consistency: 'pending' as const,
-          authenticity: 'not_verified' as const,
+          businessId: base.businessId,
+          annualTurnoverValue: null,
+          turnoverCrore: null,
+          premisesOwnership: 'UNKNOWN' as PremisesOwnership,
+          reportedWorkers: null,
+          employeeCountStatus: 'UNKNOWN',
+          state: knownState,
+          operatingStates: knownState ? [knownState] : [],
+          facts: {
+            legalName: factMeta('New case created by owner', at),
+          },
         };
         base.activity = [
-          { id: `act-new-${at}`, at, kind: 'system', title: 'New case created', detail: `${businessName} · ${state}. Documents start empty; upload documents to continue.` },
+          { id: `act-new-${at}`, at, kind: 'system', title: 'New case created', detail: `${businessName}${knownState ? ` · ${knownState}` : ' · jurisdiction not yet known'}. Information collection starts now.` },
         ];
-        base.audit = [
-          { id: `aud-new-${at}`, at, actor: 'Owner', action: 'CASE_CREATED', detail: `${base.caseId} — ${businessName}` },
-        ];
+        base.audit = [{ id: `aud-new-${at}`, at, actor: 'Owner', action: 'CASE_CREATED', detail: `${base.caseId} — ${businessName}` }];
         base.notifications = [];
         base.escalations = [];
-        base.messages = makeBaseMessages();
+        base.messages = makeBaseMessages().slice(0, 2);
         base.versions = [
-          {
-            version: 1,
-            at,
-            summary: 'Twin created for new case.',
-            mode: 'seed',
-            changes: [{ field: 'legalName', from: '—', to: businessName }],
-          },
+          { version: 1, at, summary: 'Twin created for new case.', mode: 'seed', changes: [{ field: 'legalName', from: '—', to: businessName }] },
         ];
-        void clearedChecks;
         set(base);
       },
 
       applyScenario: (id) => {
-        const base = baseSlice();
-        const at = new Date().toISOString();
+        const at = ts();
         const scenario = SCENARIOS.find((s) => s.id === id);
+        let next = id === 'b1' || id === 'b2' ? baseSlice() : baselineSlice(3);
 
         if (id === 's1') {
-          base.profile = {
-            ...base.profile,
-            turnoverCrore: 2.0,
-            facts: {
-              ...base.profile.facts,
-              turnoverCrore: {
-                source: `Scenario S1 — owner update (${at.slice(0, 10)})`,
-                provenance: 'owner_confirmed',
-                confirmed: true,
-                verified: 'verified',
-                updatedAt: at,
-              },
-            },
-          };
-          base.twinVersion = 2;
-          base.versions = [
-            ...base.versions,
+          const profile = makeBaselineProfile(11);
+          profile.reportedWorkers = 11;
+          profile.verifiedLegalEmployeeCount = 11;
+          profile.employeeCountStatus = 'CONFIRMED';
+          profile.workforceIncludesOwner = false;
+          profile.facts.verifiedLegalEmployeeCount = factMeta('Scenario S1 — owner update: 11 employees, clarified count', at);
+          profile.facts.reportedWorkers = factMeta('Scenario S1 — owner update: 11 employees', at);
+          next.profile = profile;
+          next.twinVersion = 3;
+          next.versions = [
+            ...makeBaselineVersions(3),
             {
-              version: 2,
+              version: 3,
               at,
-              summary: 'Turnover increased to ₹2.0 crore. Category unchanged (general manufacturing).',
+              summary: 'Employee count changed from 3 to 11. Partial exemption for up to ten employees no longer applies; registration and procedure stay the same.',
               mode: 'commit',
-              changes: [{ field: 'turnoverCrore', from: '₹1.2 crore', to: '₹2.0 crore' }],
+              changes: [
+                { field: 'reportedWorkers', from: '3', to: '11' },
+                { field: 'verifiedLegalEmployeeCount', from: '3', to: '11' },
+              ],
             },
           ];
-          base.activity = [
-            { id: `act-${at}`, at, kind: 'fact', title: 'Business fact updated — turnover', detail: '₹1.2 crore → ₹2.0 crore (confirmed update). Re-evaluation triggered.' },
-            ...base.activity,
+          next.documents = makeBaselineDocuments().map((d) =>
+            d.category === 'employee_list'
+              ? { ...d, fileName: 'employee_list_11_workers.pdf', extracted: [{ label: 'Reported employees', value: '11 employees', status: 'match' as const }, { label: 'Trainees / contractors', value: 'None', status: 'match' as const }] }
+              : d,
+          );
+          next.activity = [
+            { id: `act-s1-${at}`, at, kind: 'fact', title: 'Employee count updated 3 → 11', detail: 'G.O.Rt.No.383 partial exemption no longer applies. Registration under Section 3 and self-registration on intimation (G.O.Ms.No.8) are unchanged; applicable provisions re-evaluated.' },
+            ...next.activity,
           ];
-          base.audit = [
-            { id: `aud-s1-${at}`, at, actor: 'Demo scenario S1', action: 'FACT_UPDATED', detail: 'turnoverCrore 1.2 → 2.0, confirmed by owner.' },
-            ...base.audit,
-          ];
+          next.audit = [{ id: `aud-s1-${at}`, at, actor: 'Demo scenario S1', action: 'FACT_UPDATED', detail: 'verifiedLegalEmployeeCount 3 → 11. Partial exemption no longer applies.' }, ...next.audit];
         }
 
         if (id === 's2') {
-          base.documents = base.documents.filter((d) => d.category !== 'layout_plan' && d.category !== 'machinery');
-          base.activity = [
-            { id: `act-s2-${at}`, at, kind: 'document', title: 'Documents removed — layout plan and machinery list', detail: 'Both documents removed for demonstration. Re-evaluation detects two missing documents.' },
-            ...base.activity,
+          next.documents = next.documents.filter((d) => d.category !== 'premises');
+          next.activity = [
+            { id: `act-s2-${at}`, at, kind: 'document', title: 'Premises rental deed removed', detail: 'Missing-document detection: premises proof is required/conditional support. Readiness drops until it is uploaded again.' },
+            ...next.activity,
           ];
-          base.audit = [
-            { id: `aud-s2-${at}`, at, actor: 'Demo scenario S2', action: 'DOCUMENT_REMOVED', detail: 'processing_unit_layout.pdf, machinery_equipment_list.pdf' },
-            ...base.audit,
-          ];
+          next.audit = [{ id: `aud-s2-${at}`, at, actor: 'Demo scenario S2', action: 'DOCUMENT_REMOVED', detail: 'rental_deed_besant_road.pdf removed for demonstration.' }, ...next.audit];
         }
 
         if (id === 's3') {
-          base.profile = {
-            ...base.profile,
-            classificationConfirmed: false,
-            productClassification: 'Unresolved — requires clarification',
-            ingredients: [
-              ...base.profile.ingredients,
-              { name: 'Moringa leaf protein isolate (demo)', classification: 'unresolved', note: 'No confirmed entry in standardised food categories (demo).' },
-            ],
-            facts: {
-              ...base.profile.facts,
-              classificationConfirmed: {
-                source: `Scenario S3 — new ingredient declaration (${at.slice(0, 10)})`,
-                provenance: 'owner_confirmed',
-                confirmed: false,
-                verified: 'conflict',
-                updatedAt: at,
-              },
-              ingredients: {
-                source: 'New ingredient declaration (demo)',
-                provenance: 'owner_confirmed',
-                confirmed: true,
-                verified: 'unverified',
-                updatedAt: at,
-              },
-            },
-          };
-          base.messages = [
-            ...base.messages,
-            {
-              id: `msg-s3-owner-${at}`,
-              role: 'owner',
-              text: 'We want to add moringa leaf protein isolate to one snack variant.',
-              at,
-              language: 'en-IN',
-              demo: true,
-              factCandidates: [
-                { label: 'Ingredient', value: 'Moringa leaf protein isolate (demo)', field: 'ingredients', status: 'pending' },
-              ],
-            },
-            {
-              id: `msg-s3-ai-${at}`,
-              role: 'niyamsetu',
-              text: 'I have recorded the new ingredient. Its classification is not confirmed in the approved standards, so I cannot issue a final pathway. Please confirm: is this ingredient listed in the Food Products Standards, or does it have separate product approval?',
-              at,
-              language: 'en-IN',
-            },
-          ];
-          const esc = get().addEscalationTo(base, {
-            issueCategory: 'Ambiguous product classification',
-            ruleId: 'R-FSSAI-020',
+          const profile = makeBaselineProfile(3);
+          profile.hasTraineesOrContractors = true;
+          profile.verifiedLegalEmployeeCount = null;
+          profile.employeeCountStatus = 'NEEDS_CLARIFICATION';
+          profile.facts.hasTraineesOrContractors = factMeta('Scenario S3 — one of the three is a trainee', at);
+          profile.facts.verifiedLegalEmployeeCount = { source: 'Scenario S3 — statutory treatment unclear', provenance: 'UNKNOWN', confirmed: false, verified: 'pending', updatedAt: at };
+          profile.facts.reportedWorkers = factMeta('Owner statement — reported 3 (includes a trainee)', at, 'unverified');
+          next.profile = profile;
+          next.documents = next.documents.map((d) =>
+            d.category === 'employee_list'
+              ? { ...d, fileName: 'employee_list_3_including_trainee.pdf', extracted: [{ label: 'Reported employees', value: '3 (includes 1 trainee)', status: 'match' as const }, { label: 'Trainees / contractors', value: 'Yes — 1 trainee', status: 'unconfirmed' as const }] }
+              : d,
+          );
+          const esc = get().addEscalationTo(next, {
+            issueCategory: 'Ambiguous eligibility — employee count definition',
+            ruleId: 'R-TGSE-003',
             scenario: 'S3',
-            conflict: 'New ingredient “Moringa leaf protein isolate (demo)” has no confirmed classification in the approved standards. Eligibility band cannot be finalised.',
-            evidence: ['Ingredient declaration (owner, demo)', 'R-FSSAI-020 — unresolved classification rule', 'Source: src-licensing cl. 4.2'],
-            requestedClarification: 'Confirm whether the ingredient is standardised or whether separate product approval has been obtained.',
+            conflict: 'Reported count is 3 and includes a trainee. Whether the trainee counts as an employee under the statutory definition cannot be established from the available facts. Raw count preserved; no classification made.',
+            evidence: ['Employee list (uploaded, demo)', 'R-TGSE-003 — verified legal count required', 'G.O.Rt.No.383 (23-09-2025), para 1 — up to ten employees', 'Telangana Shops and Establishments Act, 1988 — statutory definition to verify'],
+            requestedClarification: 'Confirm the trainee’s engagement terms (stipend, duration, written training agreement) so the legally relevant employee count can be verified.',
           });
-          base.escalations = [esc, ...base.escalations];
-          base.activity = [
-            { id: `act-s3-${at}`, at, kind: 'rule', title: 'Classification unresolved', detail: 'R-FSSAI-020 raised. Clarification requested from owner and escalation created.' },
-            ...base.activity,
+          next.escalations = [esc];
+          next.messages = [
+            ...next.messages,
+            { id: `msg-s3-owner-${at}`, role: 'owner', text: 'Teen logon mein ek trainee bhi hai.', at, language: 'Hindi–English (code-mixed)', demo: true, factCandidates: [{ label: 'Trainees or contractors', value: 'Yes', field: 'hasTraineesOrContractors', status: 'pending' }] },
+            { id: `msg-s3-ai-${at}`, role: 'niyamsetu', text: 'I preserved the reported count of 3. I cannot yet establish whether the trainee counts under the statutory definition, so the up-to-ten-employee exemption is not applied. Please clarify the engagement terms.', at, language: 'en-IN' },
           ];
-          base.audit = [
-            { id: `aud-s3-${at}`, at, actor: 'Demo scenario S3', action: 'CLASSIFICATION_UNRESOLVED', detail: 'Ingredient "Moringa leaf protein isolate" added with unresolved classification.' },
-            ...base.audit,
+          next.activity = [
+            { id: `act-s3-${at}`, at, kind: 'rule', title: 'Employee-count eligibility unresolved', detail: 'R-TGSE-003: raw count preserved, exemption not applied, escalation created.' },
+            ...next.activity,
           ];
+          next.audit = [{ id: `aud-s3-${at}`, at, actor: 'Demo scenario S3', action: 'ELIGIBILITY_UNRESOLVED', detail: 'Trainee included in reported count; legal treatment unclear.' }, ...next.audit];
         }
 
         if (id === 's4') {
-          base.profile = {
-            ...base.profile,
-            proprietaryFood: true,
-            nonSpecifiedIngredients: true,
-            hasProductApproval: false,
-            productClassification: 'Proprietary / non-specified food (demo)',
-            classificationConfirmed: true,
-            ingredients: [
-              ...base.profile.ingredients,
-              { name: 'Non-specified botanical extract (demo)', classification: 'non_specified', note: 'Not listed in the food products standards.' },
-            ],
-            facts: {
-              ...base.profile.facts,
-              proprietaryFood: {
-                source: 'Scenario S4 — product formulation review (demo)',
-                provenance: 'owner_confirmed',
-                confirmed: true,
-                verified: 'verified',
-                updatedAt: at,
-              },
-              nonSpecifiedIngredients: {
-                source: 'Scenario S4 — ingredient review (demo)',
-                provenance: 'owner_confirmed',
-                confirmed: true,
-                verified: 'verified',
-                updatedAt: at,
-              },
-              hasProductApproval: {
-                source: 'Scenario S4 — no approval on record',
-                provenance: 'system',
-                confirmed: true,
-                verified: 'verified',
-                updatedAt: at,
-              },
-            },
-          };
-          const esc = get().addEscalationTo(base, {
-            issueCategory: 'Unmet prerequisite — product approval',
-            ruleId: 'R-FSSAI-011',
+          const profile = makeBaselineProfile(3);
+          profile.premisesProofAvailable = false;
+          profile.facts.premisesProofAvailable = { source: 'Scenario S4 — owner states no written rental deed exists', provenance: 'USER_CONFIRMED', confirmed: true, verified: 'verified', updatedAt: at };
+          next.profile = profile;
+          next.documents = next.documents.filter((d) => d.category !== 'premises');
+          const esc = get().addEscalationTo(next, {
+            issueCategory: 'Requirement not met — premises proof cannot be supplied',
+            ruleId: 'R-TGSE-016',
             scenario: 'S4',
-            conflict: 'Product contains a non-specified ingredient and requires a Central Licence. No separate product approval is evidenced.',
-            evidence: ['Ingredient declaration (demo)', 'R-FSSAI-011 — non-specified ingredient rule', 'Source: src-product-approval cl. 3.1'],
-            requestedClarification: 'Provide the product approval reference or confirm that approval has not been sought.',
+            conflict: 'The owner cannot supply a written rental deed or ownership proof for the premises. The requirement is UNMET, not merely missing. Mock intimation preparation is blocked to prevent a false ready-to-draft status.',
+            evidence: ['Owner statement — oral tenancy, no written deed (demo)', 'R-TGSE-016 — premises proof requirement', 'TG-iPASS legacy checklist cl. L2 — rental deed or sale deed (reconciliation pending)', 'G.O.Ms.No.8 (23-06-2026) — current procedure is self-registration on intimation'],
+            requestedClarification: 'Confirm what lawful-possession evidence the local authority or online service accepts where no written rental deed exists (for example a landlord certificate or utility record).',
           });
-          base.escalations = [esc, ...base.escalations];
-          base.activity = [
-            { id: `act-s4-${at}`, at, kind: 'rule', title: 'Unmet prerequisite identified', detail: 'R-FSSAI-011 triggered → Central Licence. Product approval is missing before application.' },
-            ...base.activity,
+          next.escalations = [esc];
+          next.activity = [
+            { id: `act-s4-${at}`, at, kind: 'escalation', title: 'Requirement unmet — premises proof', detail: 'R-TGSE-016: owner cannot supply rental deed or ownership proof. Intimation preparation blocked; next action is human review.' },
+            ...next.activity,
           ];
-          base.audit = [
-            { id: `aud-s4-${at}`, at, actor: 'Demo scenario S4', action: 'PREREQUISITE_UNMET', detail: 'Non-specified ingredient without product approval; Central Licence.' },
-            ...base.audit,
-          ];
+          next.audit = [{ id: `aud-s4-${at}`, at, actor: 'Demo scenario S4', action: 'REQUIREMENT_UNMET', detail: 'Premises proof unavailable; blocked from ready-to-draft.' }, ...next.audit];
         }
 
         if (id === 's5') {
-          base.documents = [
-            ...base.documents.map((d) =>
+          next.documents = [
+            ...next.documents.map((d) =>
               d.category === 'premises'
                 ? {
                     ...d,
                     state: 'needs_review' as const,
                     checks: { ...d.checks, consistency: 'fail' as const },
                     extracted: [
-                      { label: 'Premises address', value: 'Plot 42, Gachibowli, Telangana. (demo)', status: 'mismatch' as const },
-                      { label: 'Lessor', value: 'Demo Industrial Estates (fictional)', status: 'match' as const },
-                      { label: 'Lease term', value: '9 years from 01 Apr 2025 (demo)', status: 'match' as const },
+                      { label: 'Premises address', value: 'Plot 42, Gachibowli, Hyderabad, Telangana (demo)', status: 'mismatch' as const },
+                      { label: 'Landlord', value: 'S. Raheem (fictional demo)', status: 'match' as const },
+                      { label: 'Tenancy', value: '11 months renewable (demo)', status: 'match' as const },
                     ],
-                    note: 'Extracted address does not match the business twin address.',
+                    note: 'Rental deed address differs from the business twin and employer identity record. Both values are preserved.',
                   }
                 : d,
             ),
-            {
-              id: 'doc-premises-utility',
-              name: 'Electricity Bill — Processing Unit',
-              category: 'premises',
-              fileName: 'electricity_bill_unit.pdf',
-              sizeKb: 198,
-              uploadedAt: at,
-              state: 'needs_review',
-              checks: { presence: 'pass', legibility: 'pass', completeness: 'pass', relevance: 'pass', consistency: 'fail', authenticity: 'not_verified' },
-              extracted: [
-                { label: 'Service address', value: 'Survey 18, Medchal, Telangana. (demo)', status: 'mismatch' },
-                { label: 'Connection type', value: 'Commercial (demo)', status: 'match' },
-              ],
-              note: 'Second premises document shows a third, different address.',
-            },
           ];
-          const esc = get().addEscalationTo(base, {
+          const esc = get().addEscalationTo(next, {
             issueCategory: 'Conflicting premises addresses',
-            ruleId: 'R-FSSAI-020',
+            ruleId: 'R-TGSE-014',
             scenario: 'S5',
-            conflict:
-              'Business twin address: “Demo Industrial Premises, Telangana.” Lease deed shows “Plot 42, Gachibowli, Telangana.” Electricity bill shows “Survey 18, Medchal, Telangana.” No address is chosen automatically.',
-            evidence: ['Registered Lease Deed (uploaded)', 'Electricity Bill — Processing Unit (uploaded)', 'Source: src-licensing cl. 4.5 — address consistency'],
-            requestedClarification: 'Confirm the legally correct premises address and upload a matching premises proof.',
+            conflict: 'Business twin / employer identity record: “12-3-45, Besant Road, Hyderabad, Telangana (demo)”. Rental deed: “Plot 42, Gachibowli, Hyderabad, Telangana (demo)”. No address is chosen automatically; both values are preserved.',
+            evidence: ['Premises Rental Deed (uploaded, address mismatch)', 'Employer Identity Proof (uploaded, Besant Road)', 'R-TGSE-014 — document conflict rule', 'Telangana Shops and Establishments Act, 1988, s. 3 — registration particulars'],
+            requestedClarification: 'Confirm the legally correct premises address and upload a rental deed that matches it.',
           });
-          base.escalations = [esc, ...base.escalations];
-          base.activity = [
-            { id: `act-s5-${at}`, at, kind: 'escalation', title: 'Escalation created — conflicting premises addresses', detail: 'Three different addresses found across the twin and two premises documents. Human review requested.' },
-            ...base.activity,
+          next.escalations = [esc];
+          next.activity = [
+            { id: `act-s5-${at}`, at, kind: 'escalation', title: 'Escalation created — conflicting premises addresses', detail: 'Two different addresses preserved. Decision held for human clarification; pathway unresolved.' },
+            ...next.activity,
           ];
-          base.audit = [
-            { id: `aud-s5-${at}`, at, actor: 'Demo scenario S5', action: 'ESCALATION_CREATED', detail: 'Premises address conflict; no unsupported address selected.' },
-            ...base.audit,
+          next.audit = [{ id: `aud-s5-${at}`, at, actor: 'Demo scenario S5', action: 'ESCALATION_CREATED', detail: 'Premises address conflict; no unsupported value selected.' }, ...next.audit];
+        }
+
+        if (id === 's6') {
+          const profile = makeBaselineProfile(3);
+          profile.operatingStates = ['Telangana', 'Karnataka'];
+          profile.interstateOperations = true;
+          profile.premisesCount = 2;
+          profile.premisesCountConfirmed = true;
+          profile.facts.interstateOperations = factMeta('Scenario S6 — second shop in Karnataka', at);
+          profile.facts.premisesCount = factMeta('Scenario S6 — two establishments', at);
+          next.profile = profile;
+          const esc = get().addEscalationTo(next, {
+            issueCategory: 'Interstate / additional jurisdiction unsupported',
+            ruleId: 'R-TGSE-013',
+            scenario: 'S6',
+            conflict: 'Lakshmi now operates a second tailoring shop in Karnataka. The Telangana-only rule pack covers the Telangana shop; no approved rule pack exists for Karnataka and its requirements are not invented.',
+            evidence: ['Owner update — second location outside Telangana (demo)', 'R-TGSE-013 — additional jurisdiction rule', 'G.O.Rt.No.383 — Telangana Shops and Establishments Act, 1988 only'],
+            requestedClarification: 'Obtain the Karnataka premises address, local authority and a Karnataka regulatory review before preparing anything for the second shop.',
+          });
+          next.escalations = [esc];
+          next.activity = [
+            { id: `act-s6-${at}`, at, kind: 'escalation', title: 'Interstate expansion — additional jurisdiction escalated', detail: 'Telangana rule pack is not sufficient for the whole business. Karnataka marked unsupported; no rules invented.' },
+            ...next.activity,
           ];
+          next.audit = [{ id: `aud-s6-${at}`, at, actor: 'Demo scenario S6', action: 'JURISDICTION_UNSUPPORTED', detail: 'Second state (Karnataka) added; escalated.' }, ...next.audit];
         }
 
         if (id === 'b1') {
-          base.notifications = [
+          next.notifications = [
             {
               id: 'ntf-b1',
-              title: 'Superseded regulatory source detected',
-              body: 'The 2020 thresholds circular is superseded by the 2023 notification. Rules R-FSSAI-001, 002 and 003 are affected.',
+              title: 'Superseded legacy checklist detected',
+              body: 'The legacy TG-iPASS timeline (seven-day processing / deemed registration) is superseded by G.O.Ms.No.8 (self-registration on intimation). Its checklist items stay conditional, not mandatory.',
               at,
               read: false,
               href: '/app/research-lab',
               tone: 'warn',
             },
-            ...base.notifications,
+            ...next.notifications,
           ];
-          base.activity = [
-            { id: `act-b1-${at}`, at, kind: 'rule', title: 'Superseded source detected', detail: 'src-old-circular v1.0 superseded by src-amendment-2023. 3 rules flagged for impact review.' },
-            ...base.activity,
+          next.activity = [
+            { id: `act-b1-${at}`, at, kind: 'rule', title: 'Stale source detected', detail: 'src-ipass-legacy marked superseded by src-go-ms-8. R-TGSE-007 and R-TGSE-012 flagged for impact review.' },
+            ...next.activity,
           ];
-          base.audit = [
-            { id: `aud-b1-${at}`, at, actor: 'Source monitor (demo)', action: 'SOURCE_SUPERSEDED', detail: 'src-old-circular → supersededBy src-amendment-2023.' },
-            ...base.audit,
-          ];
+          next.audit = [{ id: `aud-b1-${at}`, at, actor: 'Source monitor (demo)', action: 'SOURCE_SUPERSEDED', detail: 'src-ipass-legacy → supersededBy src-go-ms-8.' }, ...next.audit];
         }
 
         if (id === 'b2') {
-          base.documents = base.documents.map((d) =>
-            d.category === 'gst'
+          next = baselineSlice(3);
+          next.documents = next.documents.map((d) =>
+            d.category === 'identity'
               ? {
                   ...d,
                   state: 'needs_review' as const,
                   checks: { ...d.checks, consistency: 'fail' as const },
                   extracted: [
-                    { label: 'Legal name', value: 'Annapurna Snacks Pvt Ltd (demo)', status: 'mismatch' as const },
-                    { label: 'GSTIN', value: '36AAECA1234F1Z5 (demo)', status: 'match' as const },
-                    { label: 'Registered address', value: 'Demo Industrial Premises, Telangana.', status: 'match' as const },
+                    { label: 'Name', value: 'Lakshmi Tailors (demo)', status: 'mismatch' as const },
+                    { label: 'Document type', value: 'Aadhaar (masked demo copy)', status: 'match' as const },
+                    { label: 'Address', value: '12-3-45, Besant Road, Hyderabad, Telangana (demo)', status: 'match' as const },
                   ],
-                  note: 'Legal name on the GST certificate differs from the business twin.',
+                  note: 'Name on the employer identity proof differs from the business twin name.',
                 }
               : d,
           );
-          const esc = get().addEscalationTo(base, {
-            issueCategory: 'Cross-document legal-name inconsistency',
-            ruleId: 'R-FSSAI-020',
+          const esc = get().addEscalationTo(next, {
+            issueCategory: 'Cross-document employer-name inconsistency',
+            ruleId: 'R-TGSE-014',
             scenario: 'B2',
-            conflict: 'Business twin legal name “Annapurna Foods Pvt. Ltd.” differs from GST certificate “Annapurna Snacks Pvt Ltd (demo)”.',
-            evidence: ['GST Registration Certificate (uploaded)', 'Business registration record (demo)', 'Source: src-licensing cl. 4.5'],
-            requestedClarification: 'Confirm which legal name is correct and upload the matching registration certificate.',
+            conflict: 'Business twin name “Lakshmi Tailoring Shop” differs from the name on the employer identity proof, “Lakshmi Tailors (demo)”. Both values are preserved for clarification.',
+            evidence: ['Employer Identity Proof (uploaded, name mismatch)', 'Business twin v2 — legal name', 'R-TGSE-014 — document conflict rule'],
+            requestedClarification: 'Confirm the correct business/employer name and upload identity or business records that match.',
           });
-          base.escalations = [esc, ...base.escalations];
-          base.activity = [
-            { id: `act-b2-${at}`, at, kind: 'document', title: 'Cross-document inconsistency detected', detail: 'GST certificate legal name differs from the business twin. Escalation created.' },
-            ...base.activity,
+          next.escalations = [esc];
+          next.activity = [
+            { id: `act-b2-${at}`, at, kind: 'document', title: 'Cross-document inconsistency detected', detail: 'Employer identity proof name differs from business twin. Escalation created.' },
+            ...next.activity,
           ];
-          base.audit = [
-            { id: `aud-b2-${at}`, at, actor: 'Demo scenario B2', action: 'DOCUMENT_INCONSISTENT', detail: 'doc-gst legal name mismatch.' },
-            ...base.audit,
-          ];
+          next.audit = [{ id: `aud-b2-${at}`, at, actor: 'Demo scenario B2', action: 'DOCUMENT_INCONSISTENT', detail: 'doc-employer-id name mismatch.' }, ...next.audit];
         }
 
-        base.scenariosApplied = Array.from(new Set([...base.scenariosApplied, id]));
-        base.activeScenario = id;
+        next.scenariosApplied = Array.from(new Set([...next.scenariosApplied, id]));
+        next.activeScenario = id;
         if (scenario) {
-          base.notifications = [
+          next.notifications = [
             {
               id: `ntf-${id}-${at}`,
               title: `Scenario ${scenario.code} applied`,
               body: scenario.expected,
               at,
               read: false,
-              href: id === 'b1' ? '/app/research-lab' : '/app/regulatory',
-              tone: id === 's1' ? 'ok' : 'warn',
+              href: id === 'b1' ? '/app/research-lab' : id === 'b2' ? '/app/escalations' : '/app/regulatory',
+              tone: id === 's6' ? 'warn' : 'info',
             },
-            ...base.notifications,
+            ...next.notifications,
           ];
         }
-        set(base);
+        set(next);
       },
 
       commitProfile: (patch, summary) => {
         const state = get();
-        const at = new Date().toISOString();
+        const at = ts();
         const changes: TwinVersion['changes'] = [];
         const facts = { ...state.profile.facts };
         (Object.keys(patch) as (keyof BusinessProfile)[]).forEach((key) => {
-          if (key === 'facts') return;
+          if (key === 'facts' || key === 'profileVersion') return;
           const before = state.profile[key];
           const after = patch[key];
           if (JSON.stringify(before) !== JSON.stringify(after)) {
@@ -523,7 +512,7 @@ export const useAppStore = create<AppState>()(
             const existing = facts[String(key)];
             facts[String(key)] = {
               source: 'Owner edit — Business Twin',
-              provenance: 'owner_confirmed',
+              provenance: 'USER_CONFIRMED',
               confirmed: true,
               verified: existing?.verified ?? 'verified',
               updatedAt: at,
@@ -533,7 +522,7 @@ export const useAppStore = create<AppState>()(
         if (!changes.length) return;
         const version = state.twinVersion + 1;
         set({
-          profile: { ...state.profile, ...patch, facts },
+          profile: { ...state.profile, ...patch, profileVersion: version, facts },
           twinVersion: version,
           versions: [...state.versions, { version, at, summary, mode: 'commit', changes }],
           activity: [
@@ -549,7 +538,7 @@ export const useAppStore = create<AppState>()(
 
       addDocument: (input) => {
         const id = `doc-upload-${Date.now()}-${(docSeq += 1)}`;
-        const at = new Date().toISOString();
+        const at = ts();
         const state = get();
         const doc: DocumentItem = {
           id,
@@ -602,7 +591,7 @@ export const useAppStore = create<AppState>()(
           {
             state: 'validated',
             checks: { presence: 'pass', legibility: 'pass', completeness: 'pass', relevance: 'pass', consistency: 'pass', authenticity: 'not_verified' },
-            extracted: extractionFor(input.category, profile).map((e) => ({ ...e, status: e.status === 'unconfirmed' ? 'match' : e.status })),
+            extracted: extractionFor(input.category, profile).map((e) => ({ ...e, status: e.status === 'unconfirmed' ? 'unconfirmed' : 'match' })),
           },
           2150,
         );
@@ -617,19 +606,25 @@ export const useAppStore = create<AppState>()(
         const extracted = doc.extracted.map((f) => {
           const label = f.label.toLowerCase();
           let status = f.status;
-          if (label.includes('address') || label.includes('unit')) {
-            status = f.value.trim().toLowerCase() === p.address.trim().toLowerCase() ? 'match' : 'mismatch';
-          } else if (label.includes('legal name')) {
-            status = f.value.trim().toLowerCase() === p.legalName.trim().toLowerCase() ? 'match' : 'mismatch';
-          } else if (label.includes('rated capacity')) {
-            status = f.value.toLowerCase().includes(String(p.capacityKgPerDay)) ? 'match' : 'mismatch';
-          } else if (label.includes('name') && doc.category === 'identity') {
-            status = 'match';
+          if (label.includes('address') && label.includes('premises')) {
+            status = p.address && f.value.trim().toLowerCase() === p.address.trim().toLowerCase() ? 'match' : 'mismatch';
+          } else if (label.includes('address') && doc.category === 'identity') {
+            status = p.address ? (f.value.trim().toLowerCase() === p.address.trim().toLowerCase() ? 'match' : 'mismatch') : 'unconfirmed';
+          } else if (label.includes('legal name') || label.includes('business name') || label === 'name') {
+            const text = f.value.toLowerCase();
+            status = doc.category === 'identity'
+              ? 'match'
+              : text === p.legalName.toLowerCase()
+                ? 'match'
+                : 'mismatch';
+          } else if (label.includes('reported employees')) {
+            const n = p.reportedWorkers;
+            status = n !== null && f.value.startsWith(String(n)) ? 'match' : n === null ? 'unconfirmed' : 'match';
           }
           return { ...f, status: status as 'match' | 'mismatch' | 'unconfirmed' };
         });
         const hasMismatch = extracted.some((f) => f.status === 'mismatch');
-        const at = new Date().toISOString();
+        const at = ts();
         set({
           documents: state.documents.map((d) =>
             d.id === id
@@ -646,7 +641,7 @@ export const useAppStore = create<AppState>()(
                     relevance: 'pass',
                     authenticity: 'not_verified',
                   },
-                  note: hasMismatch ? 'One or more extracted fields do not match the business twin.' : undefined,
+                  note: hasMismatch ? 'One or more extracted fields do not match the business twin. Both values are preserved.' : undefined,
                 }
               : d,
           ),
@@ -659,7 +654,7 @@ export const useAppStore = create<AppState>()(
         const state = get();
         const doc = state.documents.find((d) => d.id === id);
         if (!doc) return;
-        const at = new Date().toISOString();
+        const at = ts();
         set({
           documents: state.documents.filter((d) => d.id !== id),
           activity: [
@@ -672,8 +667,8 @@ export const useAppStore = create<AppState>()(
 
       addEscalation: (input) => {
         const state = get();
-        const esc = get().addEscalationTo(state, input);
-        const at = new Date().toISOString();
+        const esc = buildEscalation(state.escalations.length, state.caseId, state.profile.legalName, input);
+        const at = ts();
         set({
           escalations: [esc, ...state.escalations],
           activity: [
@@ -686,7 +681,7 @@ export const useAppStore = create<AppState>()(
       },
 
       updateEscalation: (id, patch, note) => {
-        const at = new Date().toISOString();
+        const at = ts();
         set((s) => {
           const target = s.escalations.find((e) => e.id === id);
           if (!target) return {};
@@ -724,7 +719,7 @@ export const useAppStore = create<AppState>()(
 
       addMessage: (msg) => {
         const id = msg.id ?? `msg-${Date.now()}-${Math.floor(Math.random() * 999)}`;
-        const at = msg.at ?? new Date().toISOString();
+        const at = msg.at ?? ts();
         set((s) => ({ messages: [...s.messages, { ...msg, id, at }] }));
         return id;
       },
@@ -744,7 +739,7 @@ export const useAppStore = create<AppState>()(
         );
         set({ messages: updated });
         if (accept) {
-          const patch = coerceCandidate(candidate.field, candidate.value);
+          const patch = coerceCandidate(candidate.field, candidate.value, state.profile);
           get().commitProfile(patch, `Fact confirmed from voice consultation: ${candidate.label}`);
         }
       },
@@ -761,7 +756,7 @@ export const useAppStore = create<AppState>()(
                 factCandidates: m.factCandidates?.map((c, i) => {
                   if (c.status !== 'pending') return c;
                   const ok = accept[i] ?? true;
-                  if (ok) Object.assign(patch, coerceCandidate(c.field, c.value));
+                  if (ok) Object.assign(patch, coerceCandidate(c.field, c.value, { ...state.profile, ...patch }));
                   return { ...c, status: ok ? ('confirmed' as const) : ('rejected' as const) };
                 }),
               }
@@ -778,13 +773,10 @@ export const useAppStore = create<AppState>()(
       markAllNotificationsRead: () => set((s) => ({ notifications: s.notifications.map((n) => ({ ...n, read: true })) })),
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
       setRuleApproval: (ruleId, approval) => {
-        const at = new Date().toISOString();
+        const at = ts();
         set((s) => ({
           ruleApprovals: { ...s.ruleApprovals, [ruleId]: approval },
-          audit: [
-            { id: `aud-rule-${at}`, at, actor: 'Regulatory reviewer (demo)', action: 'RULE_REVIEW', detail: `${ruleId} → ${approval}` },
-            ...s.audit,
-          ],
+          audit: [{ id: `aud-rule-${at}`, at, actor: 'Regulatory reviewer (demo)', action: 'RULE_REVIEW', detail: `${ruleId} → ${approval}` }, ...s.audit],
           activity: [
             { id: `act-rule-${at}`, at, kind: 'rule', title: `Rule ${ruleId} review: ${approval.replace('_', ' ')}`, detail: approval === 'active' ? 'Rule approved and active.' : `Rule marked ${approval.replace('_', ' ')}; not executable.` },
             ...s.activity,
@@ -792,26 +784,24 @@ export const useAppStore = create<AppState>()(
         }));
       },
       logActivity: (kind, title, detail) => {
-        const at = new Date().toISOString();
+        const at = ts();
         set((s) => ({ activity: [{ id: `act-${at}-${Math.random().toString(36).slice(2, 6)}`, at, kind, title, detail }, ...s.activity] }));
       },
       logAudit: (action, detail, actor = 'Owner') => {
-        const at = new Date().toISOString();
+        const at = ts();
         set((s) => ({ audit: [{ id: `aud-${at}`, at, actor, action, detail }, ...s.audit] }));
       },
       addReport: (kind, title) => {
-        const at = new Date().toISOString();
+        const at = ts();
         set((s) => ({ reportHistory: [{ id: `rep-${Date.now()}`, kind, at, title }, ...s.reportHistory] }));
         get().logActivity('report', `Report generated — ${title}`, 'Generated locally as a demonstration document. Not filed with any authority.');
         get().logAudit('REPORT_GENERATED', title);
       },
       clearScenarioBadge: () => set({ activeScenario: null }),
-
-      // internal helper carried on the store object shape
-      addEscalationTo: (base: ReturnType<typeof baseSlice>, input) => buildEscalation(base.escalations.length, base.caseId, base.profile.legalName, input),
+      addEscalationTo: (base, input) => buildEscalation(base.escalations.length, base.caseId, base.profile.legalName, input),
     }),
     {
-      name: 'niyamsetu-x-demo-v1',
+      name: 'niyamsetu-demo-v2',
       partialize: (state) => {
         const { ...rest } = state;
         return rest;
@@ -820,22 +810,56 @@ export const useAppStore = create<AppState>()(
   ),
 );
 
-function coerceCandidate(field: string, value: string): Partial<BusinessProfile> {
+function coerceCandidate(field: string, value: string, profile: BusinessProfile): Partial<BusinessProfile> {
   switch (field) {
-    case 'turnoverCrore':
-      return { turnoverCrore: Number(value) };
-    case 'capacityKgPerDay':
-      return { capacityKgPerDay: Number(value) };
-    case 'products':
-      return { products: [value] };
-    case 'importing':
-      return { importing: value === 'Yes' };
-    case 'exporting':
-      return { exporting: value === 'Yes' };
-    case 'state':
-      return { state: value, operatingStates: [value] };
+    case 'turnoverCrore': {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return {};
+      return { turnoverCrore: n, annualTurnoverValue: Math.round(n * 10000000) };
+    }
     case 'activity':
-      return { activity: value };
+      return { activity: value, businessClassification: 'TAILORING_SHOP' };
+    case 'premisesOwnership':
+      return { premisesOwnership: value as PremisesOwnership };
+    case 'reportedWorkers': {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return {};
+      return { reportedWorkers: Math.round(n), employeeCountStatus: 'NEEDS_CLARIFICATION', verifiedLegalEmployeeCount: null };
+    }
+    case 'workforceIncludesOwner':
+      return { workforceIncludesOwner: value === 'Yes' };
+    case 'hasTraineesOrContractors': {
+      const patch: Partial<BusinessProfile> = { hasTraineesOrContractors: value === 'Yes' };
+      if (value === 'No' && profile.workforceIncludesOwner !== null && profile.reportedWorkers !== null && profile.employeeCountStatus !== 'CONFIRMED') {
+        patch.verifiedLegalEmployeeCount = profile.reportedWorkers;
+        patch.employeeCountStatus = 'CONFIRMED';
+      }
+      return patch;
+    }
+    case 'state': {
+      const next: Partial<BusinessProfile> = { state: value };
+      if (value === 'Telangana') next.operatingStates = ['Telangana'];
+      else next.operatingStates = [value];
+      return next;
+    }
+    case 'district':
+      return { district: value };
+    case 'municipality':
+      return { municipality: value };
+    case 'interstateOperations':
+      return { interstateOperations: value === 'Yes' };
+    case 'operatingStatesConfirmed':
+      return { operatingStates: ['Telangana'], interstateOperations: false };
+    case 'isManufacturingWorkshop':
+      return { isManufacturingWorkshop: value === 'Yes' };
+    case 'premisesCount':
+      return { premisesCount: Math.max(1, Number(value) || 1), premisesCountConfirmed: true };
+    case 'commencementDate':
+      return { commencementDate: value };
+    case 'investmentCrore':
+      return { investmentCrore: Number(value) };
+    case 'premisesProofAvailable':
+      return { premisesProofAvailable: value === 'Yes' };
     default:
       return {};
   }
@@ -854,9 +878,9 @@ function buildEscalation(
     requestedClarification: string;
   },
 ): Escalation {
-  const at = new Date().toISOString();
+  const at = ts();
   return {
-    id: `ESC-2026-${String(103 + count).padStart(4, '0')}`,
+    id: `ESC-2026-${String(101 + count).padStart(4, '0')}`,
     caseId,
     businessName,
     issueCategory: input.issueCategory,
@@ -876,24 +900,9 @@ function buildEscalation(
 function fmtValue(v: unknown): string {
   if (typeof v === 'number') return String(v);
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
+  if (v === null || v === undefined) return 'Not yet known';
   if (Array.isArray(v)) return v.map((x) => (typeof x === 'object' ? (x as { name?: string }).name ?? JSON.stringify(x) : String(x))).join(', ');
-  return String(v ?? '—');
-}
-
-// Type augmentation for the internal helper used by applyScenario / addEscalation.
-declare module 'zustand' {}
-interface AppState {
-  addEscalationTo: (
-    base: ReturnType<typeof baseSlice>,
-    input: {
-      issueCategory: string;
-      ruleId: string;
-      scenario?: string;
-      conflict: string;
-      evidence: string[];
-      requestedClarification: string;
-    },
-  ) => Escalation;
+  return String(v);
 }
 
 export const useDecisionSource = () => {
@@ -902,3 +911,5 @@ export const useDecisionSource = () => {
   const caseId = useAppStore((s) => s.caseId);
   return { profile, documents, caseId };
 };
+
+export { NOW, SCENARIOS };

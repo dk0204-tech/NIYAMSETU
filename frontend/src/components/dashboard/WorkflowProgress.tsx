@@ -1,6 +1,7 @@
 import { Check, CircleDot, Lock, AlertTriangle } from 'lucide-react';
 import type { Decision } from '@/types';
 import { cn } from '@/utils';
+import { isHeldStatus } from '@/services/regulatory/engine';
 
 export type StageState = 'complete' | 'active' | 'blocked' | 'unresolved' | 'pending';
 
@@ -26,7 +27,7 @@ export function buildStages(decision: Decision, docs: ReturnType<typeof import('
       id: 'evaluation',
       label: 'Regulatory evaluation',
       description: 'Deterministic ruleset and evidence trace',
-      state: decision.status === 'needs_clarification' ? 'unresolved' : 'complete',
+      state: isHeldStatus(decision.status) ? 'unresolved' : 'complete',
     },
     { id: 'documents', label: 'Document verification', description: 'Presence, consistency and completeness checks', state: docStages },
     {
@@ -34,7 +35,7 @@ export function buildStages(decision: Decision, docs: ReturnType<typeof import('
       label: 'Mock application',
       description: `${decision.form} preparation ${decision.form === 'Not determined' ? 'held' : 'from twin'}`,
       state:
-        decision.status === 'needs_clarification'
+        isHeldStatus(decision.status)
           ? 'blocked'
           : docsMissing || docsIssue
             ? 'pending'
@@ -44,7 +45,7 @@ export function buildStages(decision: Decision, docs: ReturnType<typeof import('
       id: 'report',
       label: 'Final readiness report',
       description: 'Decision pack exported locally',
-      state: hasReport ? 'complete' : decision.status === 'needs_clarification' ? 'blocked' : 'pending',
+      state: hasReport ? 'complete' : isHeldStatus(decision.status) ? 'blocked' : 'pending',
     },
   ];
 }

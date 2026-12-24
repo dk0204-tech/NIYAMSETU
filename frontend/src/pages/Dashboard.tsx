@@ -16,7 +16,7 @@ import { Badge, Button, Panel, PanelHeader, StatusBadge, EmptyState, Modal } fro
 import { toast } from '@/components/shared/Toast';
 import { useAppStore } from '@/stores/useAppStore';
 import { useDecision } from '@/hooks/useDecision';
-import { formatCrore } from '@/services/regulatory/engine';
+import { formatCrore, formatState } from '@/services/regulatory/engine';
 import { WorkflowProgress, buildStages } from '@/components/dashboard/WorkflowProgress';
 import { GlyphField, PaintField } from '@/components/shared/Cinematic';
 const TwinOrbit = lazy(() => import('@/components/shared/TwinOrbit').then((m) => ({ default: m.TwinOrbit })));
@@ -153,7 +153,7 @@ export function Dashboard() {
     navigate('/app/business-twin');
   };
 
-  const pathwayLine = decision.pathway === 'undetermined' ? 'Not determined' : decision.pathwayLabel;
+  const pathwayLine = decision.pathway === 'not_determined' ? 'Not determined' : decision.pathwayLabel;
 
   return (
     <>
@@ -269,7 +269,7 @@ export function Dashboard() {
             <div className="relative h-[330px] w-full sm:h-[360px]">
               <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_50%,rgba(8,9,10,0.45),transparent_75%)]" aria-hidden />
               <Suspense fallback={<div className="h-full w-full" />}>
-                <TwinOrbit tone={decision.status} />
+                <TwinOrbit tone={decision.status === 'determined' ? 'determined' : 'needs_clarification'} />
               </Suspense>
               <div className="pointer-events-none absolute inset-x-5 bottom-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.14em] text-muted">
                 <span>Facts</span>
@@ -303,14 +303,17 @@ export function Dashboard() {
         <Panel className="overflow-hidden lg:col-span-5">
           <PanelHeader title="Decision anatomy" subtitle="Inputs the ruleset reads right now" />
           <div className="space-y-6 p-5">
-            <BandLadder turnover={profile.turnoverCrore} />
+            <div className="rounded-lg border border-line bg-ink/[0.02] px-3 py-2.5 text-[12px] text-ink2">
+              <p className="eyebrow">Workforce threshold for partial exemption</p>
+              <p className="mt-1 text-[13px] font-medium text-ink">{profile.verifiedLegalEmployeeCount ?? profile.reportedWorkers ?? '—'} of 10 employees · {decision.partialExemption ? 'Within partial exemption' : 'Above threshold'}</p>
+            </div>
             <div className="rule" />
             <div className="grid grid-cols-2 gap-x-6 gap-y-4">
               {[
-                ['Entity type', profile.entityType],
-                ['Premises', `${profile.premisesCount} · ${profile.state}`],
-                ['Capacity', `${profile.capacityKgPerDay} kg/day`],
-                ['Classification', profile.classificationConfirmed ? 'Confirmed' : 'Unresolved'],
+                ['Entity type', profile.entityType ?? '—'],
+                ['Jurisdiction', formatState(profile)],
+                ['Reported workers', profile.reportedWorkers ?? '—'],
+                ['Employee count status', profile.employeeCountStatus],
               ].map(([label, value]) => (
                 <div key={label}>
                   <p className="eyebrow">{label}</p>
@@ -407,10 +410,10 @@ export function Dashboard() {
           />
           <dl className="divide-y divide-line px-5">
             {[
-              ['State', profile.state],
+              ['State', formatState(profile)],
               ['Operating premises', String(profile.premisesCount)],
-              ['Products', profile.products.join('; ')],
-              ['Classification', profile.classificationConfirmed ? 'Confirmed' : 'Unresolved'],
+              ['Premises ownership', profile.premisesOwnership],
+              ['Pathway', decision.pathway],
             ].map(([label, value]) => (
               <div key={label} className="flex items-start justify-between gap-3 py-3">
                 <dt className="text-xs text-muted">{label}</dt>

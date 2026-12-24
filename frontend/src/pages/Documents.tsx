@@ -26,12 +26,12 @@ const fileUrls = new Map<string, { url: string; mime: string }>();
 const CATEGORY_OPTIONS: { value: DocCategory; label: string }[] = [
   { value: 'premises', label: 'Premises proof' },
   { value: 'identity', label: 'Identity proof' },
-  { value: 'layout_plan', label: 'Layout plan' },
-  { value: 'machinery', label: 'Machinery & equipment list' },
+  { value: 'employee_list', label: 'Employee list' },
+  { value: 'nameboard', label: 'Telugu nameboard photo' },
+  { value: 'photo', label: 'Employer photo' },
+  { value: 'business_details', label: 'Business details' },
   { value: 'gst', label: 'GST certificate' },
-  { value: 'product_list', label: 'Product list declaration' },
-  { value: 'water_test', label: 'Water test report' },
-  { value: 'product_approval', label: 'Product approval' },
+  { value: 'udyam', label: 'Udyam certificate' },
   { value: 'other', label: 'Other supporting document' },
 ];
 
@@ -472,11 +472,11 @@ export function Documents() {
                   </div>
                   <div className="flex items-start justify-between gap-3">
                     <dt className="text-[11px] text-muted">Twin premises address</dt>
-                    <dd className="max-w-[60%] text-right text-[11px] font-medium text-ink">{profile.address}</dd>
+                    <dd className="max-w-[60%] text-right text-[11px] font-medium text-ink">{profile.address ?? '—'}</dd>
                   </div>
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="text-[11px] text-muted">Rated capacity</dt>
-                    <dd className="text-right text-[11px] font-medium text-ink">{profile.capacityKgPerDay} kg/day</dd>
+                    <dt className="text-[11px] text-muted">Reported workers</dt>
+                    <dd className="text-right text-[11px] font-medium text-ink">{profile.reportedWorkers ?? '—'}</dd>
                   </div>
                 </dl>
               </div>

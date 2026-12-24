@@ -57,8 +57,8 @@ export function EvidenceDrawer({
 
           <div className="rounded-xl border border-line bg-ink/[0.02] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <Badge tone={item.status === 'superseded' ? 'danger' : 'ok'} dot>
-                {item.status === 'superseded' ? 'Superseded source' : 'Active source'}
+              <Badge tone={item.status === 'superseded' ? 'danger' : item.status === 'under_review' ? 'warn' : 'ok'} dot>
+                {item.status === 'superseded' ? 'Superseded source' : item.status === 'under_review' ? 'Under verification' : 'Active source'}
               </Badge>
               <span className="font-mono text-[10px] text-muted">{item.sourceId} · v{item.version}</span>
             </div>
@@ -108,7 +108,7 @@ export function EvidenceDrawer({
           <div className="flex items-start gap-2.5 rounded-lg border border-line bg-ink/[0.02] px-3.5 py-3">
             <ShieldAlert size={14} className="mt-0.5 shrink-0 text-warn" />
             <p className="text-[11px] leading-relaxed text-muted">
-              Demonstration corpus. Text, dates and hashes are synthetic and written to mirror how FSSAI instruments are organised. Always check the current official publication before acting.
+              Demonstration corpus for the Telangana Shops and Establishments journey. A Government Order date is not automatically its effective date; the operative date follows Gazette publication. Always check the current official publication before acting.
             </p>
           </div>
         </div>

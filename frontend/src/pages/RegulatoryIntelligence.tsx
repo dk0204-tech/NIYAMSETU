@@ -174,7 +174,7 @@ export function RegulatoryIntelligence() {
   const [reqQuery, setReqQuery] = useState('');
   const [escOpen, setEscOpen] = useState(false);
   const [escCategory, setEscCategory] = useState('Unresolved regulatory condition');
-  const [escRule, setEscRule] = useState('R-FSSAI-020');
+  const [escRule, setEscRule] = useState('R-TGSE-003');
   const [escText, setEscText] = useState('');
   const [escClarify, setEscClarify] = useState('');
   const [escError, setEscError] = useState('');
@@ -219,7 +219,7 @@ export function RegulatoryIntelligence() {
         ? 'Please confirm the missing fact or resolve the conflict so the pathway can be finalised.'
         : 'Provide additional information for this case.',
     );
-    setEscRule(unresolvedRules[0]?.ruleId ?? triggeredRules[0]?.ruleId ?? 'R-FSSAI-020');
+    setEscRule(unresolvedRules[0]?.ruleId ?? triggeredRules[0]?.ruleId ?? 'R-TGSE-003');
     setEscCategory(decision.unmet.length ? 'Unmet prerequisite' : decision.unresolved.length ? 'Unresolved regulatory condition' : 'Human verification requested');
     setEscError('');
     setEscOpen(true);
@@ -311,10 +311,10 @@ export function RegulatoryIntelligence() {
 
             <dl className="mt-4 space-y-0 divide-y divide-line rounded-xl border border-line bg-ink/[0.02] px-3.5">
               {[
-                ['Applicable business category', profile.productCategory || 'Not classified'],
+                ['Applicable framework', 'Telangana Shops and Establishments Act, 1988 (as amended)'],
                 ['Evaluation status', humanize(decision.status)],
                 ['Triggered rules', `${triggeredRules.length} of ${decision.rules.length} · ${decision.rulesetVersion}`],
-                ['Turnover band applied', formatCrore(profile.turnoverCrore)],
+                ['Reported workers', `${profile.reportedWorkers ?? '—'} · ${profile.employeeCountStatus}`],
                 ['Last evaluated', fmtDate(decision.evaluatedAt, true)],
               ].map(([k, v]) => (
                 <div key={k} className="flex items-start justify-between gap-4 py-2.5">
@@ -327,13 +327,12 @@ export function RegulatoryIntelligence() {
             <div className="mt-4">
               <p className="eyebrow mb-2">Applicable conditions</p>
               <div className="flex flex-wrap gap-1.5">
-                <Badge tone={profile.classificationConfirmed ? 'ok' : 'warn'}>Classification {profile.classificationConfirmed ? 'confirmed' : 'unresolved'}</Badge>
-                <Badge tone={profile.capacityKgPerDay > 100 ? 'warn' : 'neutral'}>Capacity {profile.capacityKgPerDay} kg/day</Badge>
+                <Badge tone={profile.employeeCountStatus === 'CONFIRMED' ? 'ok' : 'warn'}>Employee count {profile.employeeCountStatus.toLowerCase()}</Badge>
+                <Badge tone={decision.partialExemption ? 'ok' : 'neutral'}>{decision.partialExemption ? 'Partial exemption eligible' : 'Above 10 employees'}</Badge>
                 <Badge tone={profile.premisesCount > 1 ? 'warn' : 'neutral'}>{profile.premisesCount} premises</Badge>
-                <Badge tone={profile.proprietaryFood ? 'warn' : 'neutral'}>Proprietary: {profile.proprietaryFood ? 'Yes' : 'No'}</Badge>
-                <Badge tone={profile.importing ? 'warn' : 'neutral'}>Import: {profile.importing ? 'Yes' : 'No'}</Badge>
-                <Badge tone={profile.exporting ? 'warn' : 'neutral'}>Export: {profile.exporting ? 'Yes' : 'No'}</Badge>
-                <Badge tone={profile.milling ? 'warn' : 'neutral'}>Milling: {profile.milling ? 'Yes' : 'No'}</Badge>
+                <Badge tone={profile.premisesOwnership === 'RENTED' ? 'neutral' : 'ok'}>{profile.premisesOwnership}</Badge>
+                <Badge tone={profile.interstateOperations ? 'warn' : 'neutral'}>Interstate: {profile.interstateOperations ? 'Yes' : 'No'}</Badge>
+                <Badge tone={profile.gstRegistered ? 'ok' : 'neutral'}>GST: {profile.gstRegistered ? 'Registered' : 'Not registered'}</Badge>
               </div>
             </div>
 
@@ -563,7 +562,7 @@ export function RegulatoryIntelligence() {
                 {decision.rules.filter((r) => r.status !== 'not_triggered').map((r) => (
                   <option key={r.ruleId} value={r.ruleId}>{r.ruleId} — {r.title}</option>
                 ))}
-                <option value="R-FSSAI-020">R-FSSAI-020 — Unresolved classification</option>
+                <option value="R-TGSE-003">R-TGSE-003 — Partial exemption up to 10 employees</option>
               </select>
             </div>
           </div>

@@ -43,8 +43,8 @@ export function ResearchLab() {
   const pushToast = toast;
 
   const [sourceQuery, setSourceQuery] = useState('');
-  const [selectedSourceId, setSelectedSourceId] = useState('src-licensing');
-  const [selectedRuleId, setSelectedRuleId] = useState('R-FSSAI-031');
+  const [selectedSourceId, setSelectedSourceId] = useState('src-tg-se-act-1988');
+  const [selectedRuleId, setSelectedRuleId] = useState('R-TGSE-015');
   const [reviewOpen, setReviewOpen] = useState(false);
   const [reviewNote, setReviewNote] = useState('');
   const [testRun, setTestRun] = useState<Record<string, 'pass' | 'fail' | 'not_run'>>({});
@@ -113,10 +113,10 @@ export function ResearchLab() {
         }
         actions={
           <>
-            <Button variant="secondary" onClick={() => { applyScenario('b1'); setSelectedSourceId('src-old-circular'); pushToast('info', 'Scenario B1 applied', 'Superseded source flagged for comparison.'); }}>
+            <Button variant="secondary" onClick={() => { applyScenario('b1'); setSelectedSourceId('src-ipass-legacy'); pushToast('info', 'Scenario B1 applied', 'Superseded source flagged for comparison.'); }}>
               <FileSearch size={14} /> Detect superseded source
             </Button>
-            <Button variant="primary" onClick={() => { setSelectedRuleId('R-FSSAI-031'); setReviewOpen(true); }}>
+            <Button variant="primary" onClick={() => { setSelectedRuleId('R-TGSE-015'); setReviewOpen(true); }}>
               <ShieldCheck size={14} /> Open reviewer queue
             </Button>
           </>

@@ -19,7 +19,7 @@ import { EvidenceDrawer } from '@/components/shared/EvidenceDrawer';
 import { toast } from '@/components/shared/Toast';
 import { useAppStore } from '@/stores/useAppStore';
 import { useDecision } from '@/hooks/useDecision';
-import { formatCrore } from '@/services/regulatory/engine';
+import { formatCrore, formatState } from '@/services/regulatory/engine';
 import { buildReportHtml, downloadHtml, printHtml, type ReportKind } from '@/services/document/report';
 import type { Requirement } from '@/types';
 import { cn, fmtDate, humanize } from '@/utils';
@@ -122,34 +122,31 @@ export function Readiness() {
     };
     const fields: { label: string; value: string; state: FieldState }[] = [
       { label: 'Legal name of applicant', value: profile.legalName, state: 'confirmed' },
-      { label: 'Entity type', value: profile.entityType, state: 'confirmed' },
-      { label: 'Registration number', value: profile.registrationNumber, state: 'confirmed' },
-      { label: 'Premises address', value: profile.address, state: decision.requirements.find((r) => r.id === 'REQ-PREM')?.status === 'unresolved' ? 'pending' : 'confirmed' },
-      { label: 'State', value: profile.state, state: 'confirmed' },
-      { label: 'Authorised signatory', value: 'Ravi Kumar Annapurna · Managing Director', state: 'unconfirmed' },
+      { label: 'Entity type', value: profile.entityType ?? '—', state: profile.entityType ? 'confirmed' : 'pending' },
+      { label: 'Registration number', value: profile.registrationNumber ?? '—', state: profile.registrationNumber ? 'confirmed' : 'pending' },
+      { label: 'Premises address', value: profile.address ?? '—', state: decision.requirements.find((r) => r.id === 'REQ-PREMISES')?.status === 'unresolved' ? 'pending' : 'confirmed' },
+      { label: 'State / district / municipality', value: `${profile.state ?? '—'} / ${profile.district ?? '—'} / ${profile.municipality ?? '—'}`, state: profile.state ? 'confirmed' : 'pending' },
+      { label: 'Authorised signatory', value: 'Lakshmi Devi · Owner', state: 'confirmed' },
       { label: 'Business activity', value: profile.activity, state: 'confirmed' },
-      { label: 'Products', value: profile.products.join('; '), state: 'confirmed' },
-      { label: 'Food category', value: profile.productCategory, state: profile.classificationConfirmed ? 'confirmed' : 'unconfirmed' },
       { label: 'Annual turnover', value: formatCrore(profile.turnoverCrore), state: 'confirmed' },
-      { label: 'Production capacity', value: `${profile.capacityKgPerDay} kg/day`, state: 'confirmed' },
-      { label: 'Number of premises', value: String(profile.premisesCount), state: profile.premisesCount > 1 && profile.operatingStates.length < profile.premisesCount ? 'pending' : 'confirmed' },
-      { label: 'Ingredients declaration', value: profile.ingredients.map((i) => i.name).join(', '), state: profile.classificationConfirmed ? 'confirmed' : 'unconfirmed' },
+      { label: 'Reported workers', value: profile.reportedWorkers !== null ? String(profile.reportedWorkers) : '—', state: profile.reportedWorkers !== null ? 'confirmed' : 'pending' },
+      { label: 'Verified legal employee count', value: profile.verifiedLegalEmployeeCount !== null ? String(profile.verifiedLegalEmployeeCount) : 'Not yet clarified', state: profile.verifiedLegalEmployeeCount !== null ? 'confirmed' : 'pending' },
+      { label: 'Employee count status', value: profile.employeeCountStatus, state: profile.employeeCountStatus === 'CONFIRMED' ? 'confirmed' : 'pending' },
+      { label: 'Commencement date', value: profile.commencementDate ?? '—', state: profile.commencementDate ? 'confirmed' : 'pending' },
+      { label: 'Premises ownership', value: profile.premisesOwnership, state: 'confirmed' },
+      { label: 'Number of premises', value: String(profile.premisesCount), state: profile.premisesCountConfirmed ? 'confirmed' : 'pending' },
+      { label: 'Registration procedure', value: 'Self-registration on intimation', state: 'confirmed' },
+      { label: 'Renewal status', value: decision.renewalStatus, state: 'confirmed' },
+      { label: 'Municipal trade licence', value: decision.municipalTradeLicence, state: decision.municipalTradeLicence === 'CONDITIONAL_NEEDS_LOCAL_VERIFICATION' ? 'pending' : 'confirmed' },
     ];
-    if (licence) {
-      const layoutOk = docState('layout') === 'ok';
-      const machOk = docState('machinery') === 'ok';
-      fields.push(
-        { label: 'List of directors / partners', value: 'To be completed in application preparation', state: 'pending' },
-        { label: 'Food safety management plan', value: 'To be attached with the application', state: 'pending' },
-        { label: 'Layout plan of processing unit', value: layoutOk ? 'Attached from document workspace' : 'Missing — upload required', state: layoutOk ? 'confirmed' : 'missing' },
-        { label: 'Machinery & equipment details', value: machOk ? 'Attached from document workspace' : 'Missing — upload required', state: machOk ? 'confirmed' : 'missing' },
-      );
+    if (profile.premisesProofAvailable === false) {
+      fields.push({ label: 'Premises proof', value: 'Not available — alternative proof required', state: 'missing' });
     }
-    if (profile.proprietaryFood) {
-      fields.push({ label: 'Proprietary food declaration', value: 'Formulation declaration required', state: 'pending' });
+    if (profile.gstRegistered) {
+      fields.push({ label: 'GST registration', value: 'Registered · separate check', state: 'confirmed' });
     }
-    if (profile.nonSpecifiedIngredients || profile.ingredients.some((i) => i.classification === 'non_specified')) {
-      fields.push({ label: 'Product approval evidence', value: profile.hasProductApproval ? 'Approval reference on record' : 'Not provided — prerequisite unmet', state: profile.hasProductApproval ? 'confirmed' : 'missing' });
+    if (profile.udyamRegistered) {
+      fields.push({ label: 'Udyam registration', value: 'Registered · separate check', state: 'confirmed' });
     }
     return fields;
   }, [profile, decision]);
@@ -186,13 +183,13 @@ export function Readiness() {
           <PanelHeader title="Final business snapshot" subtitle={`Twin v${twinVersion} · confirmed facts`} icon={<ClipboardCheck size={15} />} actions={<Link to="/app/business-twin" className="text-xs text-accent hover:underline">Edit</Link>} />
           <dl className="divide-y divide-line px-4 sm:px-5">
             {[
-              ['Business type', profile.entityType],
+              ['Business type', profile.entityType ?? '—'],
               ['Activity', profile.activity],
               ['Turnover', formatCrore(profile.turnoverCrore)],
-              ['Capacity', `${profile.capacityKgPerDay} kg/day`],
-              ['Premises', `${profile.premisesCount} · ${profile.operatingStates.join(', ')}`],
-              ['Import / Export', `${profile.importing ? 'Yes' : 'No'} / ${profile.exporting ? 'Yes' : 'No'}`],
-              ['Classification', profile.productCategory],
+              ['Reported workers', profile.reportedWorkers !== null ? String(profile.reportedWorkers) : '—'],
+              ['Premises', `${profile.premisesCount} · ${profile.premisesOwnership}`],
+              ['Jurisdiction', formatState(profile)],
+              ['Employee count status', profile.employeeCountStatus],
             ].map(([k, v]) => (
               <div key={k} className="flex items-start justify-between gap-4 py-2.5">
                 <dt className="shrink-0 text-xs text-muted">{k}</dt>
@@ -202,8 +199,8 @@ export function Readiness() {
           </dl>
           <div className="border-t border-line px-4 py-3 sm:px-5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] text-muted">Classification confirmed</span>
-              <StatusBadge status={profile.classificationConfirmed ? 'confirmed' : 'unresolved'} />
+              <span className="text-[11px] text-muted">Employee count status</span>
+              <StatusBadge status={profile.employeeCountStatus === 'CONFIRMED' ? 'confirmed' : 'pending'} />
             </div>
           </div>
         </Panel>
