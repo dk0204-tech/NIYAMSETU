@@ -140,7 +140,7 @@ export function Escalations() {
           </>
         }
         actions={
-          <Link to="/regulatory">
+          <Link to="/app/regulatory">
             <Button variant="primary"><ShieldAlert size={14} /> Create from decision</Button>
           </Link>
         }
@@ -191,7 +191,7 @@ export function Escalations() {
               description={escalations.length === 0 ? 'Create one from Regulatory Intelligence, or apply demo scenario S3, S4, S5 or B2.' : 'Clear the search or choose another status.'}
               action={
                 escalations.length === 0 ? (
-                  <Link to="/regulatory"><Button size="sm" variant="secondary">Open Regulatory Intelligence</Button></Link>
+                  <Link to="/app/regulatory"><Button size="sm" variant="secondary">Open Regulatory Intelligence</Button></Link>
                 ) : (
                   <Button size="sm" variant="secondary" onClick={() => { setQuery(''); setFilter('all'); }}>Clear filters</Button>
                 )
@@ -294,7 +294,7 @@ export function Escalations() {
               {/* Business snapshot + actions */}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <Panel>
-                  <PanelHeader title="Business profile" subtitle={`Twin v${twinVersion} · inspect only`} icon={<Building2 size={15} />} actions={<Link to="/business-twin" className="text-xs text-accent hover:underline">Open twin</Link>} />
+                  <PanelHeader title="Business profile" subtitle={`Twin v${twinVersion} · inspect only`} icon={<Building2 size={15} />} actions={<Link to="/app/business-twin" className="text-xs text-accent hover:underline">Open twin</Link>} />
                   <dl className="divide-y divide-line px-4 sm:px-5">
                     {[
                       ['Legal name', profile.legalName],

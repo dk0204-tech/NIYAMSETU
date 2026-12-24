@@ -94,7 +94,7 @@ export function Topbar() {
     setNewName('');
     setNewError('');
     toast('success', 'New case created', `${name} · ${newState}. Upload documents to begin.`);
-    navigate('/business-twin');
+    navigate('/app/business-twin');
   };
 
   return (
@@ -142,7 +142,7 @@ export function Topbar() {
                   role="menuitem"
                   onClick={() => {
                     setCaseOpen(false);
-                    navigate('/dashboard');
+                    navigate('/app/dashboard');
                   }}
                   className="flex w-full items-start gap-2.5 rounded-lg bg-ink/[0.04] px-2.5 py-2 text-left"
                 >
@@ -229,7 +229,7 @@ export function Topbar() {
           </div>
 
           <Link
-            to="/settings"
+            to="/app/settings"
             aria-label="Settings"
             className="hidden h-9 w-9 place-items-center rounded-lg text-ink2 transition-colors hover:bg-ink/[0.05] hover:text-ink sm:grid"
           >
@@ -255,7 +255,7 @@ export function Topbar() {
                   <Badge tone="neutral" className="mt-2">Demo workspace</Badge>
                 </div>
                 <div className="my-1 h-px bg-line" />
-                <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate('/settings'); }} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-ink2 hover:bg-ink/[0.05] hover:text-ink">
+                <button type="button" role="menuitem" onClick={() => { setProfileOpen(false); navigate('/app/settings'); }} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-ink2 hover:bg-ink/[0.05] hover:text-ink">
                   <UserRound size={14} /> Profile and preferences
                 </button>
                 <button type="button" role="menuitem" onClick={handleReset} className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs text-ink2 hover:bg-ink/[0.05] hover:text-ink">

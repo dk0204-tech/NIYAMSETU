@@ -512,7 +512,7 @@ export function Simulator() {
               </div>
 
               <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-3.5">
-                <Link to="/regulatory">
+                <Link to="/app/regulatory">
                   <Button size="sm" variant="secondary">Open live decision <ArrowRight size={12} /></Button>
                 </Link>
                 <Button size="sm" variant="ghost" onClick={reset}>Reset</Button>

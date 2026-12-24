@@ -52,7 +52,7 @@ export function CommandPalette() {
       icon: <Play size={15} />,
       run: () => {
         applyScenario(s.id);
-        navigate(s.id === 'b1' ? '/research-lab' : '/regulatory');
+        navigate(s.id === 'b1' ? '/app/research-lab' : '/app/regulatory');
         toast('info', `Scenario ${s.code} applied`, s.expected);
       },
     }));
@@ -65,7 +65,7 @@ export function CommandPalette() {
         icon: <RotateCcw size={15} />,
         run: () => {
           resetDemo();
-          navigate('/dashboard');
+          navigate('/app/dashboard');
           toast('success', 'Demo data reset', 'The case is back to the seeded baseline.');
         },
       },

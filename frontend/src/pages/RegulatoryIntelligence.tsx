@@ -246,7 +246,7 @@ export function RegulatoryIntelligence() {
     });
     setEscOpen(false);
     toast('success', `Escalation ${id} created`, 'It is queued for a human reviewer. No government authority was contacted.');
-    navigate('/escalations');
+    navigate('/app/escalations');
   };
 
   return (
@@ -338,7 +338,7 @@ export function RegulatoryIntelligence() {
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link to="/readiness">
+              <Link to="/app/readiness">
                 <Button variant="secondary" size="sm">Requirements & prep <ArrowRight size={13} /></Button>
               </Link>
               <Button variant="ghost" size="sm" onClick={openEscalationModal}>
@@ -526,7 +526,7 @@ export function RegulatoryIntelligence() {
             <p className="text-[11px] text-muted">
               {escalations.filter((e) => e.status === 'open' || e.status === 'under_review').length} open escalation(s) in this workspace. Requests are internal and never sent to a government authority.
             </p>
-            <Link to="/escalations" className="text-xs text-accent hover:underline">Open Escalation Centre →</Link>
+            <Link to="/app/escalations" className="text-xs text-accent hover:underline">Open Escalation Centre →</Link>
           </div>
         </Panel>
       </div>

@@ -31,9 +31,9 @@ function NavList({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
   const reviewDocs = documents.filter((d) => d.state === 'needs_review').length;
 
   const badgeFor = (path: string): { count: number; tone: 'warn' | 'danger' } | null => {
-    if (path === '/escalations' && openEscalations > 0) return { count: openEscalations, tone: 'danger' };
-    if (path === '/documents' && reviewDocs > 0) return { count: reviewDocs, tone: 'warn' };
-    if (path === '/regulatory' && decision.status === 'needs_clarification') return { count: 1, tone: 'warn' };
+    if (path === '/app/escalations' && openEscalations > 0) return { count: openEscalations, tone: 'danger' };
+    if (path === '/app/documents' && reviewDocs > 0) return { count: reviewDocs, tone: 'warn' };
+    if (path === '/app/regulatory' && decision.status === 'needs_clarification') return { count: 1, tone: 'warn' };
     return null;
   };
 

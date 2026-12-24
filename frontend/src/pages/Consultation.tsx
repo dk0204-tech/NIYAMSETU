@@ -580,7 +580,7 @@ export function Consultation() {
         }
         actions={
           <>
-            <Link to="/business-twin">
+            <Link to="/app/business-twin">
               <Button variant="secondary">Open business twin <ArrowRight size={13} /></Button>
             </Link>
             <Button variant="ghost" onClick={cancelSession} disabled={voiceState === 'idle' && !liveTranscript}>

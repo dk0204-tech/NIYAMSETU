@@ -271,7 +271,7 @@ export function makeBaseNotifications(): NotificationItem[] {
       body: 'Candidate pathway: Registration (Form A). Two requirements are pending application preparation.',
       at: '2026-12-18T10:45:00.000Z',
       read: false,
-      href: '/regulatory',
+      href: '/app/regulatory',
       tone: 'info',
     },
     {
@@ -280,7 +280,7 @@ export function makeBaseNotifications(): NotificationItem[] {
       body: 'Uploaded documents passed consistency checks. NiyamSetu X does not verify government-issued documents with the issuer.',
       at: '2026-12-18T10:42:00.000Z',
       read: true,
-      href: '/documents',
+      href: '/app/documents',
       tone: 'warn',
     },
   ];

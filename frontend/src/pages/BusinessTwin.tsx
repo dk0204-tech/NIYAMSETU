@@ -263,7 +263,7 @@ export function BusinessTwin() {
         }
         actions={
           <>
-            <Link to="/simulator">
+            <Link to="/app/simulator">
               <Button variant="secondary"><Sparkles size={14} /> Simulate changes</Button>
             </Link>
             <Button variant="primary" onClick={openEdit}><PencilLine size={14} /> Edit business profile</Button>
@@ -518,7 +518,7 @@ export function BusinessTwin() {
             <p className="mt-1.5 text-xs leading-relaxed text-ink2">
               Saving an edit commits a new twin version and re-runs the rules. Running a what-if keeps the twin unchanged and shows a simulated outcome only.
             </p>
-            <Link to="/simulator" className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline">
+            <Link to="/app/simulator" className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:underline">
               Open Scenario Simulator <Sparkles size={12} />
             </Link>
           </Panel>
@@ -691,7 +691,7 @@ export function BusinessTwin() {
                   variant="secondary"
                   onClick={() => {
                     setEditOpen(false);
-                    navigate('/simulator');
+                    navigate('/app/simulator');
                   }}
                 >
                   Open full simulator

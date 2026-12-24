@@ -117,7 +117,7 @@ export function Dashboard() {
         items.push({
           title: r.id === 'REQ-APPROVAL' ? 'Obtain separate product approval' : isPrep ? `Prepare: ${r.name}` : r.actionLabel ?? `Resolve ${r.name}`,
           detail: `${r.name} — ${r.status}`,
-          to: ['REQ-APPROVAL', 'REQ-PRODUCT'].includes(r.id) ? '/regulatory' : isPrep ? '/readiness' : r.docCategory ? '/documents' : '/readiness',
+          to: ['REQ-APPROVAL', 'REQ-PRODUCT'].includes(r.id) ? '/app/regulatory' : isPrep ? '/app/readiness' : r.docCategory ? '/app/documents' : '/app/readiness',
           cta: r.id === 'REQ-APPROVAL' ? 'Open escalation' : isPrep ? 'Prepare' : r.docCategory ? 'Upload' : 'Resolve',
           tone: r.status === 'pending' ? 'accent' : r.status === 'missing' ? 'warn' : 'danger',
         });
@@ -126,15 +126,15 @@ export function Dashboard() {
       items.unshift({
         title: 'Review open human escalation',
         detail: `${openEscalations} escalation${openEscalations > 1 ? 's' : ''} waiting for reviewer input`,
-        to: '/escalations',
+        to: '/app/escalations',
         cta: 'Open centre',
         tone: 'danger',
       });
     }
     if (items.length === 0) {
       items.push(
-        { title: 'Generate the readiness decision pack', detail: 'All tracked requirements are met. Export the demonstration report.', to: '/readiness', cta: 'Generate', tone: 'accent' },
-        { title: 'Run a what-if scenario', detail: 'Test turnover, capacity and classification changes against the ruleset.', to: '/simulator', cta: 'Simulate', tone: 'accent' },
+        { title: 'Generate the readiness decision pack', detail: 'All tracked requirements are met. Export the demonstration report.', to: '/app/readiness', cta: 'Generate', tone: 'accent' },
+        { title: 'Run a what-if scenario', detail: 'Test turnover, capacity and classification changes against the ruleset.', to: '/app/simulator', cta: 'Simulate', tone: 'accent' },
       );
     }
     return items.slice(0, 5);
@@ -150,7 +150,7 @@ export function Dashboard() {
     setNewName('');
     setErr('');
     toast('success', 'New case created', `${newName.trim()} · ${newState}`);
-    navigate('/business-twin');
+    navigate('/app/business-twin');
   };
 
   const pathwayLine = decision.pathway === 'undetermined' ? 'Not determined' : decision.pathwayLabel;
@@ -219,12 +219,12 @@ export function Dashboard() {
             </div>
             <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-ink2">{decision.summary}</p>
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <Link to="/regulatory">
+              <Link to="/app/regulatory">
                 <Button variant="primary" size="md">
                   Inspect decision trace <ArrowUpRight size={14} />
                 </Button>
               </Link>
-              <Link to="/readiness">
+              <Link to="/app/readiness">
                 <Button variant="secondary" size="md">
                   Readiness workspace <ArrowRight size={14} />
                 </Button>
@@ -363,7 +363,7 @@ export function Dashboard() {
                 <p className="mt-0.5 text-[11px] leading-relaxed text-muted">Telugu, Hindi, English, or a mix. Facts are saved only after you confirm them.</p>
               </div>
             </div>
-            <Link to="/consultation" className="shrink-0">
+            <Link to="/app/consultation" className="shrink-0">
               <Button variant="primary" size="sm">Start consultation <ArrowRight size={13} /></Button>
             </Link>
           </div>
@@ -394,7 +394,7 @@ export function Dashboard() {
           )}
           <div className="border-t border-line px-5 py-3">
             <p className="text-[11px] text-muted">
-              Re-evaluate anytime from <Link to="/regulatory" className="link">Regulatory Intelligence</Link>.
+              Re-evaluate anytime from <Link to="/app/regulatory" className="link">Regulatory Intelligence</Link>.
             </p>
           </div>
         </Panel>
@@ -403,7 +403,7 @@ export function Dashboard() {
           <PanelHeader
             title="Business overview"
             subtitle={`Business twin v${twinVersion}`}
-            actions={<Link to="/business-twin" className="text-xs text-accent hover:underline">Open twin</Link>}
+            actions={<Link to="/app/business-twin" className="text-xs text-accent hover:underline">Open twin</Link>}
           />
           <dl className="divide-y divide-line px-5">
             {[
@@ -419,7 +419,7 @@ export function Dashboard() {
             ))}
           </dl>
           <div className="border-t border-line px-5 py-3">
-            <Link to="/business-twin" className="inline-flex items-center gap-1.5 text-xs text-ink2 hover:text-accent">
+            <Link to="/app/business-twin" className="inline-flex items-center gap-1.5 text-xs text-ink2 hover:text-accent">
               Fact provenance & versions <ArrowUpRight size={12} />
             </Link>
           </div>
@@ -430,7 +430,7 @@ export function Dashboard() {
             title="Recent activity"
             subtitle="Facts, rules, documents and escalations"
             icon={<Activity size={13} />}
-            actions={<Link to="/settings" className="text-xs text-accent hover:underline">Audit</Link>}
+            actions={<Link to="/app/settings" className="text-xs text-accent hover:underline">Audit</Link>}
           />
           <ul className="scroll-thin max-h-[320px] divide-y divide-line overflow-y-auto">
             {activity.slice(0, 8).map((e) => {
@@ -457,7 +457,7 @@ export function Dashboard() {
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">Reproduce demo scenarios</span>
           <span className="hidden h-px flex-1 bg-line sm:block" />
-          <Link to="/simulator" className="text-xs text-accent hover:underline">Open simulator →</Link>
+          <Link to="/app/simulator" className="text-xs text-accent hover:underline">Open simulator →</Link>
         </div>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {(['s1', 's2', 's3', 's4', 's5'] as const).map((id, idx) => (
@@ -467,7 +467,7 @@ export function Dashboard() {
               onClick={() => {
                 applyScenario(id);
                 toast('info', `Scenario S${idx + 1} applied`, 'Open Regulatory Intelligence to inspect the decision.');
-                navigate('/regulatory');
+                navigate('/app/regulatory');
               }}
               className="group flex items-start gap-3 rounded-xl border border-line bg-ink/[0.015] p-3.5 text-left transition-all hover:border-accent/30 hover:bg-accent/[0.04]"
             >

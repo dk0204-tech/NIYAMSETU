@@ -13,7 +13,7 @@ export function NotFound() {
         <p className="mt-2 text-sm leading-relaxed text-ink2">
           The page you tried to open is not part of this case workspace. Return to the command center to continue.
         </p>
-        <Link to="/dashboard" className="mt-5 inline-block">
+        <Link to="/app/dashboard" className="mt-5 inline-block">
           <Button variant="primary">Go to Overview</Button>
         </Link>
       </Panel>

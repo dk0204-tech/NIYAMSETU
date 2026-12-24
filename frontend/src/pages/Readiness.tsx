@@ -81,14 +81,14 @@ export function Readiness() {
 
   const actionFor = (r: Requirement): { label: string; to: string } | null => {
     if (r.applicability === 'not_applicable') return null;
-    if (r.status === 'met') return { label: 'View', to: '/documents' };
+    if (r.status === 'met') return { label: 'View', to: '/app/documents' };
     if (r.id === 'REQ-APP' || r.id === 'REQ-DIRECTORS' || r.id === 'REQ-FSMS' || r.id === 'REQ-PROP' || r.id === 'REQ-IMPORT' || r.id === 'REQ-EXPORT' || r.id === 'REQ-MILLING') {
       return { label: 'Prepare', to: '#application' };
     }
-    if (r.id === 'REQ-APPROVAL') return { label: 'Open escalation', to: '/escalations' };
-    if (r.id === 'REQ-MULTI') return { label: 'Edit twin', to: '/business-twin' };
-    if (r.id === 'REQ-PRODUCT') return { label: 'Confirm classification', to: '/business-twin' };
-    return { label: r.actionLabel ?? 'Resolve', to: r.docCategory ? '/documents' : '/regulatory' };
+    if (r.id === 'REQ-APPROVAL') return { label: 'Open escalation', to: '/app/escalations' };
+    if (r.id === 'REQ-MULTI') return { label: 'Edit twin', to: '/app/business-twin' };
+    if (r.id === 'REQ-PRODUCT') return { label: 'Confirm classification', to: '/app/business-twin' };
+    return { label: r.actionLabel ?? 'Resolve', to: r.docCategory ? '/app/documents' : '/app/regulatory' };
   };
 
   const generate = (kind: ReportKind) => {
@@ -183,7 +183,7 @@ export function Readiness() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* A. Final business snapshot */}
         <Panel className="lg:col-span-4">
-          <PanelHeader title="Final business snapshot" subtitle={`Twin v${twinVersion} · confirmed facts`} icon={<ClipboardCheck size={15} />} actions={<Link to="/business-twin" className="text-xs text-accent hover:underline">Edit</Link>} />
+          <PanelHeader title="Final business snapshot" subtitle={`Twin v${twinVersion} · confirmed facts`} icon={<ClipboardCheck size={15} />} actions={<Link to="/app/business-twin" className="text-xs text-accent hover:underline">Edit</Link>} />
           <dl className="divide-y divide-line px-4 sm:px-5">
             {[
               ['Business type', profile.entityType],
@@ -231,7 +231,7 @@ export function Readiness() {
               ))}
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Link to="/regulatory">
+              <Link to="/app/regulatory">
                 <Button variant="secondary" size="sm">Decision trace <ArrowRight size={12} /></Button>
               </Link>
               <Button variant="ghost" size="sm" onClick={() => openEvidence(0)}>
@@ -404,7 +404,7 @@ export function Readiness() {
           {escalations.length === 0 && (
             <div className="border-t border-line px-4 py-3 sm:px-5">
               <p className="text-[11px] text-muted">
-                Escalation report disabled: no escalation exists yet. <Link to="/regulatory" className="link">Create one from Regulatory Intelligence.</Link>
+                Escalation report disabled: no escalation exists yet. <Link to="/app/regulatory" className="link">Create one from Regulatory Intelligence.</Link>
               </p>
             </div>
           )}
